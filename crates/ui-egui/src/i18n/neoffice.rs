@@ -1721,8 +1721,8 @@ pub(super) fn added(language: Language, text: &str) -> Option<&'static str> {
 /// The import notices in French.
 const IMPORT_FRENCH: &[(&str, &str)] = &[
     (
-        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights and defined names were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
-        "Importé d'un classeur Excel 97-2003 (.xls) : les valeurs, les formules, la mise en forme des cellules, les cellules fusionnées, les largeurs de colonnes, les hauteurs de lignes et les noms définis ont été lus. Les graphiques, les images, les commentaires et les autres éléments ne sont pas encore importés. Enregistrez le fichier au format .xlsx ; l'enregistrement au format .xls n'est pas pris en charge.",
+        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
+        "Importé d'un classeur Excel 97-2003 (.xls) : les valeurs, les formules, la mise en forme des cellules, les cellules fusionnées, les largeurs de colonnes, les hauteurs de lignes, les noms définis et la validation des données ont été lus. Les graphiques, les images, les commentaires et les autres éléments ne sont pas encore importés. Enregistrez le fichier au format .xlsx ; l'enregistrement au format .xls n'est pas pris en charge.",
     ),
     (
         "Some cell formatting records were shorter than expected; the formatting present was kept.",
@@ -1741,13 +1741,6 @@ const IMPORT_FRENCH: &[(&str, &str)] = &[
         "What-if data tables are not supported; their values were kept.",
         "Les tables de données (hypothèses) ne sont pas prises en charge ; leurs valeurs ont été conservées.",
     ),
-    ("Cell comments in .xls files are not imported yet.", "Les commentaires de cellules des fichiers .xls ne sont pas encore importés."),
-    (
-        "Pictures, charts and shapes in .xls files are not imported yet.",
-        "Les images, les graphiques et les formes des fichiers .xls ne sont pas encore importés.",
-    ),
-    ("Conditional formatting in .xls files is not imported yet.", "La mise en forme conditionnelle des fichiers .xls n'est pas encore importée."),
-    ("Data validation in .xls files is not imported yet.", "La validation des données des fichiers .xls n'est pas encore importée."),
     ("Hyperlinks in .xls files are not imported yet.", "Les liens hypertexte des fichiers .xls ne sont pas encore importés."),
     (
         "PivotTables in .xls files are not imported yet; their values were kept.",
@@ -1775,28 +1768,56 @@ const IMPORT_FRENCH: &[(&str, &str)] = &[
         "Some ODS values or formula caches were unsupported or missing; their displayed text (or raw value) was kept as text. A formula without either is marked [Unavailable ODS formula result].",
         "Certaines valeurs ou certains résultats de formules ODS n'étaient pas pris en charge ou manquaient ; leur texte affiché (ou leur valeur brute) a été conservé en tant que texte. Une formule sans l'un ni l'autre est marquée [Unavailable ODS formula result].",
     ),
-    (
-        "XLSB data-only import: formulas become their saved results and will not recalculate. Formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
-        "Importation des données uniquement depuis un fichier XLSB : les formules sont remplacées par leurs résultats enregistrés et ne seront pas recalculées. La mise en forme, les graphiques, les images, les macros et les autres éléments ne sont pas importés ; les dates, les devises et les pourcentages peuvent s'afficher sous forme de nombres. Enregistrez un nouveau fichier .xlsx ; l'enregistrement au format XLSB n'est pas pris en charge.",
-    ),
-    ("XLSB module sheets were skipped.", "Les feuilles de modules XLSB ont été ignorées."),
     ("XLSB non-worksheet sheets were skipped.", "Les feuilles XLSB qui ne sont pas des feuilles de calcul ont été ignorées."),
-    (
-        "Unsupported XLSB future-record and alternate-content blocks were skipped.",
-        "Les blocs XLSB d'enregistrements futurs et de contenu de remplacement non pris en charge ont été ignorés.",
-    ),
-    ("Invalid XLSB merged ranges were skipped.", "Les plages de cellules fusionnées XLSB non valides ont été ignorées."),
     (
         "{count} items in this file were handled differently. First: {first}",
         "{count} éléments de ce fichier ont été traités différemment. Première remarque : {first}",
+    ),
+    (
+        "Some comments or drawing objects in .xls files could not be read and were skipped.",
+        "Certains commentaires ou objets graphiques des fichiers .xls n'ont pas pu être lus et ont été ignorés.",
+    ),
+    ("Charts in .xls files are not imported yet.", "Les graphiques des fichiers .xls ne sont pas encore importés."),
+    ("Some pictures in .xls files were skipped.", "Certaines images des fichiers .xls ont été ignorées."),
+    (
+        "Some conditional formatting in .xls files was not imported.",
+        "Une partie de la mise en forme conditionnelle des fichiers .xls n'a pas été importée.",
+    ),
+    (
+        "Some data validation rules in .xls files could not be read and were skipped.",
+        "Certaines règles de validation des données des fichiers .xls n'ont pas pu être lues et ont été ignorées.",
+    ),
+    (
+        "Some data validation records in .xls files were ignored, as Excel ignores them: they have no DVal record before them, or come after the number of rules it gives.",
+        "Certains enregistrements de validation des données des fichiers .xls ont été ignorés, comme le fait Excel : ils n'ont pas d'enregistrement DVal qui les précède, ou ils viennent après le nombre de règles qu'il indique.",
+    ),
+    (
+        "Some formulas use syntax GridCraft can't parse yet; their saved results were kept as values.",
+        "Certaines formules utilisent une syntaxe que GridCraft ne sait pas encore lire ; leurs résultats enregistrés ont été conservés sous forme de valeurs.",
+    ),
+    (
+        "what-if data tables are not supported; kept their values",
+        "Les tables de données (hypothèses) ne sont pas prises en charge ; leurs valeurs ont été conservées.",
+    ),
+    (
+        "XLSB import: formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
+        "Import d'un fichier XLSB : la mise en forme, les graphiques, les images, les macros et les autres éléments ne sont pas importés ; les dates, les devises et les pourcentages peuvent s'afficher sous forme de nombres. Enregistrez un nouveau fichier .xlsx ; l'enregistrement au format XLSB n'est pas pris en charge.",
+    ),
+    (
+        "XLSB: unresolved or non-workbook external links kept their cached values; their targets could not be preserved",
+        "XLSB : les liens externes non résolus ou ne pointant pas vers un classeur ont conservé leurs valeurs en cache ; leurs cibles n'ont pas pu être conservées.",
+    ),
+    (
+        "XLSB: formulas referencing unresolved external links were replaced with their cached values",
+        "XLSB : les formules qui renvoient à des liens externes non résolus ont été remplacées par leurs valeurs en cache.",
     ),
 ];
 
 /// The import notices in German.
 const IMPORT_GERMAN: &[(&str, &str)] = &[
     (
-        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights and defined names were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
-        "Import aus einer Arbeitsmappe im Format Excel 97-2003 (.xls): Werte, Formeln, Zellformatierung, verbundene Zellen, Spaltenbreiten, Zeilenhöhen und definierte Namen wurden gelesen. Diagramme, Bilder, Kommentare und weitere Elemente werden noch nicht importiert. Speichern Sie als .xlsx; das Speichern als .xls wird nicht unterstützt.",
+        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
+        "Import aus einer Arbeitsmappe im Format Excel 97-2003 (.xls): Werte, Formeln, Zellformatierung, verbundene Zellen, Spaltenbreiten, Zeilenhöhen, definierte Namen und Datenüberprüfung wurden gelesen. Diagramme, Bilder, Kommentare und weitere Elemente werden noch nicht importiert. Speichern Sie als .xlsx; das Speichern als .xls wird nicht unterstützt.",
     ),
     (
         "Some cell formatting records were shorter than expected; the formatting present was kept.",
@@ -1815,10 +1836,6 @@ const IMPORT_GERMAN: &[(&str, &str)] = &[
         "What-if data tables are not supported; their values were kept.",
         "Datentabellen für Was-wäre-wenn-Analysen werden nicht unterstützt; ihre Werte wurden beibehalten.",
     ),
-    ("Cell comments in .xls files are not imported yet.", "Zellkommentare in .xls-Dateien werden noch nicht importiert."),
-    ("Pictures, charts and shapes in .xls files are not imported yet.", "Bilder, Diagramme und Formen in .xls-Dateien werden noch nicht importiert."),
-    ("Conditional formatting in .xls files is not imported yet.", "Bedingte Formatierungen in .xls-Dateien werden noch nicht importiert."),
-    ("Data validation in .xls files is not imported yet.", "Datenüberprüfungen in .xls-Dateien werden noch nicht importiert."),
     ("Hyperlinks in .xls files are not imported yet.", "Hyperlinks in .xls-Dateien werden noch nicht importiert."),
     (
         "PivotTables in .xls files are not imported yet; their values were kept.",
@@ -1846,28 +1863,53 @@ const IMPORT_GERMAN: &[(&str, &str)] = &[
         "Some ODS values or formula caches were unsupported or missing; their displayed text (or raw value) was kept as text. A formula without either is marked [Unavailable ODS formula result].",
         "Einige ODS-Werte oder gespeicherte Formelergebnisse wurden nicht unterstützt oder fehlten; ihr angezeigter Text (oder Rohwert) wurde als Text beibehalten. Eine Formel ohne beides ist mit [Unavailable ODS formula result] markiert.",
     ),
-    (
-        "XLSB data-only import: formulas become their saved results and will not recalculate. Formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
-        "Import nur der Daten aus einer XLSB-Datei: Formeln werden durch ihre gespeicherten Ergebnisse ersetzt und nicht neu berechnet. Formatierung, Diagramme, Bilder, Makros und weitere Elemente werden nicht importiert; Datums-, Währungs- und Prozentwerte können als Zahlen angezeigt werden. Speichern Sie eine neue .xlsx-Datei; das Speichern als XLSB wird nicht unterstützt.",
-    ),
-    ("XLSB module sheets were skipped.", "XLSB-Modulblätter wurden übersprungen."),
     ("XLSB non-worksheet sheets were skipped.", "XLSB-Blätter, die keine Tabellenblätter sind, wurden übersprungen."),
-    (
-        "Unsupported XLSB future-record and alternate-content blocks were skipped.",
-        "Nicht unterstützte XLSB-Blöcke für künftige Datensätze und alternative Inhalte wurden übersprungen.",
-    ),
-    ("Invalid XLSB merged ranges were skipped.", "Ungültige verbundene Bereiche in XLSB wurden übersprungen."),
     (
         "{count} items in this file were handled differently. First: {first}",
         "{count} Elemente in dieser Datei wurden anders behandelt. Erste Meldung: {first}",
+    ),
+    (
+        "Some comments or drawing objects in .xls files could not be read and were skipped.",
+        "Einige Kommentare oder Zeichnungsobjekte in .xls-Dateien konnten nicht gelesen werden und wurden übersprungen.",
+    ),
+    ("Charts in .xls files are not imported yet.", "Diagramme in .xls-Dateien werden noch nicht importiert."),
+    ("Some pictures in .xls files were skipped.", "Einige Bilder in .xls-Dateien wurden übersprungen."),
+    ("Some conditional formatting in .xls files was not imported.", "Einige bedingte Formatierungen in .xls-Dateien wurden nicht importiert."),
+    (
+        "Some data validation rules in .xls files could not be read and were skipped.",
+        "Einige Datenüberprüfungsregeln in .xls-Dateien konnten nicht gelesen werden und wurden übersprungen.",
+    ),
+    (
+        "Some data validation records in .xls files were ignored, as Excel ignores them: they have no DVal record before them, or come after the number of rules it gives.",
+        "Einige Datensätze zur Datenüberprüfung in .xls-Dateien wurden ignoriert, wie Excel es tut: Ihnen geht kein DVal-Datensatz voraus, oder sie stehen nach der Anzahl der Regeln, die er angibt.",
+    ),
+    (
+        "Some formulas use syntax GridCraft can't parse yet; their saved results were kept as values.",
+        "Einige Formeln verwenden eine Syntax, die GridCraft noch nicht lesen kann; ihre gespeicherten Ergebnisse wurden als Werte beibehalten.",
+    ),
+    (
+        "what-if data tables are not supported; kept their values",
+        "Datentabellen für Was-wäre-wenn-Analysen werden nicht unterstützt; ihre Werte wurden beibehalten.",
+    ),
+    (
+        "XLSB import: formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
+        "Import aus einer XLSB-Datei: Formatierung, Diagramme, Bilder, Makros und weitere Elemente werden nicht importiert; Datums-, Währungs- und Prozentwerte können als Zahlen angezeigt werden. Speichern Sie eine neue .xlsx-Datei; das Speichern als XLSB wird nicht unterstützt.",
+    ),
+    (
+        "XLSB: unresolved or non-workbook external links kept their cached values; their targets could not be preserved",
+        "XLSB: Nicht aufgelöste oder nicht auf eine Arbeitsmappe verweisende externe Verknüpfungen haben ihre zwischengespeicherten Werte behalten; ihre Ziele konnten nicht übernommen werden.",
+    ),
+    (
+        "XLSB: formulas referencing unresolved external links were replaced with their cached values",
+        "XLSB: Formeln, die auf nicht aufgelöste externe Verknüpfungen verweisen, wurden durch ihre zwischengespeicherten Werte ersetzt.",
     ),
 ];
 
 /// The import notices in Italian.
 const IMPORT_ITALIAN: &[(&str, &str)] = &[
     (
-        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights and defined names were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
-        "Importato da una cartella di lavoro Excel 97-2003 (.xls): sono stati letti valori, formule, formattazione delle celle, celle unite, larghezze delle colonne, altezze delle righe e nomi definiti. Grafici, immagini, commenti e altre funzioni non sono ancora importati. Salva come .xlsx; il salvataggio in .xls non è supportato.",
+        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
+        "Importato da una cartella di lavoro Excel 97-2003 (.xls): sono stati letti valori, formule, formattazione delle celle, celle unite, larghezze delle colonne, altezze delle righe, nomi definiti e convalida dei dati. Grafici, immagini, commenti e altre funzioni non sono ancora importati. Salva come .xlsx; il salvataggio in .xls non è supportato.",
     ),
     (
         "Some cell formatting records were shorter than expected; the formatting present was kept.",
@@ -1886,10 +1928,6 @@ const IMPORT_ITALIAN: &[(&str, &str)] = &[
         "What-if data tables are not supported; their values were kept.",
         "Le tabelle dei dati di simulazione (ipotesi) non sono supportate; i relativi valori sono stati mantenuti.",
     ),
-    ("Cell comments in .xls files are not imported yet.", "I commenti delle celle nei file .xls non sono ancora importati."),
-    ("Pictures, charts and shapes in .xls files are not imported yet.", "Immagini, grafici e forme nei file .xls non sono ancora importati."),
-    ("Conditional formatting in .xls files is not imported yet.", "La formattazione condizionale nei file .xls non è ancora importata."),
-    ("Data validation in .xls files is not imported yet.", "La convalida dei dati nei file .xls non è ancora importata."),
     ("Hyperlinks in .xls files are not imported yet.", "I collegamenti ipertestuali nei file .xls non sono ancora importati."),
     (
         "PivotTables in .xls files are not imported yet; their values were kept.",
@@ -1914,28 +1952,53 @@ const IMPORT_ITALIAN: &[(&str, &str)] = &[
         "Some ODS values or formula caches were unsupported or missing; their displayed text (or raw value) was kept as text. A formula without either is marked [Unavailable ODS formula result].",
         "Alcuni valori ODS o risultati di formule memorizzati non erano supportati o mancavano; il testo visualizzato (o il valore grezzo) è stato mantenuto come testo. Una formula senza entrambi è contrassegnata con [Unavailable ODS formula result].",
     ),
-    (
-        "XLSB data-only import: formulas become their saved results and will not recalculate. Formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
-        "Importazione solo dei dati da un file XLSB: le formule diventano i risultati salvati e non verranno ricalcolate. Formattazione, grafici, immagini, macro e altre funzioni non sono importati; date, valute e percentuali potrebbero essere visualizzate come numeri. Salva un nuovo file .xlsx; il salvataggio in XLSB non è supportato.",
-    ),
-    ("XLSB module sheets were skipped.", "I fogli dei moduli XLSB sono stati ignorati."),
     ("XLSB non-worksheet sheets were skipped.", "I fogli XLSB che non sono fogli di lavoro sono stati ignorati."),
-    (
-        "Unsupported XLSB future-record and alternate-content blocks were skipped.",
-        "I blocchi XLSB di record futuri e di contenuto alternativo non supportati sono stati ignorati.",
-    ),
-    ("Invalid XLSB merged ranges were skipped.", "Gli intervalli di celle unite XLSB non validi sono stati ignorati."),
     (
         "{count} items in this file were handled differently. First: {first}",
         "{count} elementi di questo file sono stati gestiti in modo diverso. Primo avviso: {first}",
+    ),
+    (
+        "Some comments or drawing objects in .xls files could not be read and were skipped.",
+        "Alcuni commenti od oggetti grafici nei file .xls non sono stati letti e sono stati ignorati.",
+    ),
+    ("Charts in .xls files are not imported yet.", "I grafici nei file .xls non sono ancora importati."),
+    ("Some pictures in .xls files were skipped.", "Alcune immagini nei file .xls sono state ignorate."),
+    ("Some conditional formatting in .xls files was not imported.", "Alcune formattazioni condizionali nei file .xls non sono state importate."),
+    (
+        "Some data validation rules in .xls files could not be read and were skipped.",
+        "Alcune regole di convalida dei dati nei file .xls non sono state lette e sono state ignorate.",
+    ),
+    (
+        "Some data validation records in .xls files were ignored, as Excel ignores them: they have no DVal record before them, or come after the number of rules it gives.",
+        "Alcuni record di convalida dei dati nei file .xls sono stati ignorati, come fa Excel: non hanno un record DVal che li precede, oppure compaiono dopo il numero di regole indicato.",
+    ),
+    (
+        "Some formulas use syntax GridCraft can't parse yet; their saved results were kept as values.",
+        "Alcune formule usano una sintassi che GridCraft non sa ancora analizzare; i relativi risultati salvati sono stati mantenuti come valori.",
+    ),
+    (
+        "what-if data tables are not supported; kept their values",
+        "Le tabelle dei dati di simulazione (ipotesi) non sono supportate; i relativi valori sono stati mantenuti.",
+    ),
+    (
+        "XLSB import: formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
+        "Importazione da un file XLSB: formattazione, grafici, immagini, macro e altre funzioni non sono importati; date, valute e percentuali possono essere visualizzate come numeri. Salva un nuovo file .xlsx; il salvataggio in XLSB non è supportato.",
+    ),
+    (
+        "XLSB: unresolved or non-workbook external links kept their cached values; their targets could not be preserved",
+        "XLSB: i collegamenti esterni non risolti o non verso una cartella di lavoro hanno mantenuto i valori memorizzati nella cache; le relative destinazioni non hanno potuto essere conservate.",
+    ),
+    (
+        "XLSB: formulas referencing unresolved external links were replaced with their cached values",
+        "XLSB: le formule che fanno riferimento a collegamenti esterni non risolti sono state sostituite con i loro valori memorizzati nella cache.",
     ),
 ];
 
 /// The import notices in Spanish.
 const IMPORT_SPANISH: &[(&str, &str)] = &[
     (
-        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights and defined names were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
-        "Importado de un libro de Excel 97-2003 (.xls): se leyeron valores, fórmulas, formato de celdas, celdas combinadas, anchos de columna, alturas de fila y nombres definidos. Los gráficos, las imágenes, los comentarios y otras funciones todavía no se importan. Guarde como .xlsx; no se admite guardar en .xls.",
+        "Imported from an Excel 97-2003 (.xls) workbook: values, formulas, cell formatting, merged cells, column widths, row heights, defined names and data validation were read. Charts, pictures, comments and other features are not imported yet. Save as .xlsx; saving .xls is not supported.",
+        "Importado de un libro de Excel 97-2003 (.xls): se leyeron valores, fórmulas, formato de celdas, celdas combinadas, anchos de columna, alturas de fila, nombres definidos y validación de datos. Los gráficos, las imágenes, los comentarios y otras funciones todavía no se importan. Guarde como .xlsx; no se admite guardar en .xls.",
     ),
     (
         "Some cell formatting records were shorter than expected; the formatting present was kept.",
@@ -1954,13 +2017,6 @@ const IMPORT_SPANISH: &[(&str, &str)] = &[
         "What-if data tables are not supported; their values were kept.",
         "Las tablas de datos de hipótesis (análisis de escenarios) no se admiten; se conservaron sus valores.",
     ),
-    ("Cell comments in .xls files are not imported yet.", "Los comentarios de celda de los archivos .xls todavía no se importan."),
-    (
-        "Pictures, charts and shapes in .xls files are not imported yet.",
-        "Las imágenes, los gráficos y las formas de los archivos .xls todavía no se importan.",
-    ),
-    ("Conditional formatting in .xls files is not imported yet.", "El formato condicional de los archivos .xls todavía no se importa."),
-    ("Data validation in .xls files is not imported yet.", "La validación de datos de los archivos .xls todavía no se importa."),
     ("Hyperlinks in .xls files are not imported yet.", "Los hipervínculos de los archivos .xls todavía no se importan."),
     (
         "PivotTables in .xls files are not imported yet; their values were kept.",
@@ -1985,20 +2041,45 @@ const IMPORT_SPANISH: &[(&str, &str)] = &[
         "Some ODS values or formula caches were unsupported or missing; their displayed text (or raw value) was kept as text. A formula without either is marked [Unavailable ODS formula result].",
         "Algunos valores ODS o resultados de fórmulas guardados no eran compatibles o faltaban; se conservó su texto mostrado (o su valor sin formato) como texto. Una fórmula sin ninguno de los dos aparece marcada como [Unavailable ODS formula result].",
     ),
-    (
-        "XLSB data-only import: formulas become their saved results and will not recalculate. Formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
-        "Importación solo de datos desde un archivo XLSB: las fórmulas se convierten en sus resultados guardados y no se volverán a calcular. No se importan el formato, los gráficos, las imágenes, las macros ni otras funciones; las fechas, las monedas y los porcentajes pueden mostrarse como números. Guarde un nuevo archivo .xlsx; no se admite guardar en XLSB.",
-    ),
-    ("XLSB module sheets were skipped.", "Se omitieron las hojas de módulos XLSB."),
     ("XLSB non-worksheet sheets were skipped.", "Se omitieron las hojas XLSB que no son hojas de cálculo."),
-    (
-        "Unsupported XLSB future-record and alternate-content blocks were skipped.",
-        "Se omitieron los bloques XLSB de registros futuros y de contenido alternativo no compatibles.",
-    ),
-    ("Invalid XLSB merged ranges were skipped.", "Se omitieron los rangos combinados de XLSB no válidos."),
     (
         "{count} items in this file were handled differently. First: {first}",
         "{count} elementos de este archivo se gestionaron de otra manera. Primer aviso: {first}",
+    ),
+    (
+        "Some comments or drawing objects in .xls files could not be read and were skipped.",
+        "Algunos comentarios u objetos de dibujo de los archivos .xls no se pudieron leer y se omitieron.",
+    ),
+    ("Charts in .xls files are not imported yet.", "Los gráficos de los archivos .xls todavía no se importan."),
+    ("Some pictures in .xls files were skipped.", "Algunas imágenes de los archivos .xls se omitieron."),
+    ("Some conditional formatting in .xls files was not imported.", "Parte del formato condicional de los archivos .xls no se importó."),
+    (
+        "Some data validation rules in .xls files could not be read and were skipped.",
+        "Algunas reglas de validación de datos de los archivos .xls no se pudieron leer y se omitieron.",
+    ),
+    (
+        "Some data validation records in .xls files were ignored, as Excel ignores them: they have no DVal record before them, or come after the number of rules it gives.",
+        "Algunos registros de validación de datos de los archivos .xls se ignoraron, como hace Excel: no tienen un registro DVal antes de ellos, o aparecen después del número de reglas que indica.",
+    ),
+    (
+        "Some formulas use syntax GridCraft can't parse yet; their saved results were kept as values.",
+        "Algunas fórmulas usan una sintaxis que GridCraft todavía no puede interpretar; sus resultados guardados se conservaron como valores.",
+    ),
+    (
+        "what-if data tables are not supported; kept their values",
+        "Las tablas de datos de hipótesis (análisis de escenarios) no se admiten; se conservaron sus valores.",
+    ),
+    (
+        "XLSB import: formatting, charts, images, macros and other features are not imported; dates, currency and percentages may display as numbers. Save a new .xlsx file; XLSB saving is not supported.",
+        "Importación de un archivo XLSB: el formato, los gráficos, las imágenes, las macros y otras funciones no se importan; las fechas, las monedas y los porcentajes pueden mostrarse como números. Guarde un nuevo archivo .xlsx; no se admite guardar en XLSB.",
+    ),
+    (
+        "XLSB: unresolved or non-workbook external links kept their cached values; their targets could not be preserved",
+        "XLSB: los vínculos externos no resueltos o que no apuntan a un libro conservaron sus valores en caché; no se pudieron conservar sus destinos.",
+    ),
+    (
+        "XLSB: formulas referencing unresolved external links were replaced with their cached values",
+        "XLSB: las fórmulas que hacen referencia a vínculos externos no resueltos se reemplazaron por sus valores en caché.",
     ),
 ];
 
@@ -2152,10 +2233,21 @@ mod tests {
         // is formatted with its values and cannot be a key.
         const FORMATTED: [&str; 0] = [];
         let sources = [include_str!("../../../xlsx/src/xls.rs"), include_str!("../../../xlsx/src/xlsb.rs"), include_str!("../../../xlsx/src/ods.rs")];
+        // Since v0.20.0 the .xls reader (craft-xls) reports its findings as values, which `xls.rs`'s `warning` words as
+        // `=> "…".into()`: those are notices too.
         for source in sources {
-            for (_, rest) in source.match_indices("warn(\"").map(|(at, _)| source.split_at(at + "warn(\"".len())) {
-                let Some((notice, _)) = rest.split_once("\")") else { continue };
-                assert!(IMPORT_FRENCH.iter().any(|(english, _)| *english == notice) || FORMATTED.contains(&notice), "{notice:?} has no translation");
+            for opening in ["warn(\"", "=> \""] {
+                let closing = if opening == "warn(\"" { "\")" } else { "\".into()" };
+                for (_, rest) in source.match_indices(opening).map(|(at, _)| source.split_at(at + opening.len())) {
+                    let Some((notice, _)) = rest.split_once(closing) else { continue };
+                    if notice.contains('"') {
+                        continue;
+                    }
+                    assert!(
+                        IMPORT_FRENCH.iter().any(|(english, _)| *english == notice) || FORMATTED.contains(&notice),
+                        "{notice:?} has no translation"
+                    );
+                }
             }
         }
     }
@@ -2163,7 +2255,7 @@ mod tests {
     #[test]
     fn an_import_s_notices_are_said_in_french_one_by_one() {
         let overview = IMPORT_FRENCH[0].0;
-        let comments = "Cell comments in .xls files are not imported yet.";
+        let comments = "Charts in .xls files are not imported yet.";
         let joined = format!("{overview}\n\n{comments}\n\nA notice nobody translated.");
         let said = Language::Fr.tr_paragraphs(&joined);
         let paragraphs: Vec<&str> = said.split("\n\n").collect();
@@ -2184,12 +2276,12 @@ mod tests {
         app.show_open_warnings(&serde_json::json!({"warnings": [overview]}));
         let one = app.notice.as_ref().map(|n| n.text.clone()).unwrap_or_default();
         assert!(one.starts_with("Importé d'un classeur Excel 97-2003 (.xls)"), "{one}");
-        app.show_open_warnings(&serde_json::json!({"warnings": [overview, "Cell comments in .xls files are not imported yet."]}));
+        app.show_open_warnings(&serde_json::json!({"warnings": [overview, "Charts in .xls files are not imported yet."]}));
         let two = app.notice.as_ref().map(|n| n.text.clone()).unwrap_or_default();
         assert!(two.starts_with("2 ") && two.contains("Importé d'un classeur") && !two.contains("handled differently"), "{two}");
         // English reads as upstream's sentence did
         app.ui.language = Language::En;
-        app.show_open_warnings(&serde_json::json!({"warnings": [overview, "Cell comments in .xls files are not imported yet."]}));
+        app.show_open_warnings(&serde_json::json!({"warnings": [overview, "Charts in .xls files are not imported yet."]}));
         let english = app.notice.as_ref().map(|n| n.text.clone()).unwrap_or_default();
         assert_eq!(english, format!("2 items in this file were handled differently. First: {overview}"));
     }

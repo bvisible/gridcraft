@@ -35,6 +35,10 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   box), `tabs.rs` (see the status bar bullet), `web.rs` (upstream's `close_path`, then our Recent list kept empty under a page),
   `lib.rs` (our `brand` module beside upstream's new `capture`). `app/commands.rs`'s `alert` is `pub(crate)` upstream now: our
   marker went. `tests/it/ref_edit.rs` took upstream's loop (upstream fixed the clippy lint itself). `Cargo.lock`: see the table.
+  The notices of an import (`i18n/neoffice.rs`, `IMPORT_FRENCH` and its German, Italian and Spanish tables, said paragraph by
+  paragraph) follow upstream's new words: .xls is read by craft-xls and worded in `xlsx/src/xls.rs`'s `warning`, .xlsb has new
+  sentences; nine went, twelve came (Haiku), and the test reads the `warning` arms too. Two .xlsb notices now come from the
+  craft-xlsx crate itself (module sheets, future-record blocks skipped) and show in English: our test only reads this repository.
 - **What the v0.19.1 merge added to that map**: `i18n.rs`'s `tr` asks upstream's new `translated` (the catalogs' own lookup, which its
   tests call) and then our tables; `theme.rs`'s export list carries `has_ui_bold_face`; `backstage/options.rs`,
   `dialogs/command_search.rs`, `formula_bar.rs` (`to_python` and `save` both), `engine/src/cmd/extra/data.rs` (the cell limit and

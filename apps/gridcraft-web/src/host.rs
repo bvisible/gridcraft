@@ -271,7 +271,7 @@ mod wire {
     use gridcraft_ui_egui::{Inbox, Services, SheetApp};
     use wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
 
-    use super::{Answer, Ledger, Naming, file_name, set_author, unsaved};
+    use super::{Answer, Ledger, Naming, file_name, is_export, set_author, unsaved};
 
     /// What the editor and the parent said since the last frame.
     #[derive(Default)]
