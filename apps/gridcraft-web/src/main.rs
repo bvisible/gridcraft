@@ -48,6 +48,9 @@ mod flags;
 mod nora;
 #[cfg(any(target_arch = "wasm32", test))]
 mod prefs;
+// //// Neoffice — added module: a link the editor opens goes to a tab of its own, never in the editor's place (links.rs).
+#[cfg(any(target_arch = "wasm32", test))]
+mod links;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

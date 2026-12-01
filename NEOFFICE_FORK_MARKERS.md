@@ -151,6 +151,19 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   community is not shown, for everyone who uses this build. The native menu's entry (`apps/gridcraft/src/native_menu.rs`)
   belongs to the desktop application, which this fork does not build: it stays as upstream has it.
 
+- **About links to nothing of the editor of origin** (2026-12-01; `crates/ui-egui/src/dialogs/about.rs`, marked): no
+  Contributors and Models tabs (upstream's people, linked to GitHub, and its models), no "Part of ArtCraft", no link to
+  `getartcraft.com/apps/gridcraft` (a tester's click opened it from the Drive); the licence stays, in text, and every line is in
+  the person's language. A test in `crates/ui-egui/tests/it/interaction.rs` (marked). No link opens in the editor's place either:
+  the new file `apps/gridcraft-web/src/links.rs` (called at the end of `WebShell::ui`) sends every link of a pass to a tab of
+  its own (egui's hyperlinks open in the same tab unless a modifier key is held).
+
+- **Upstream's words left in English, in four languages** (2026-12-01, `crates/ui-egui/src/i18n/neoffice.rs`, `INTERFACE_FRENCH`
+  and its German, Italian and Spanish tables, Haiku): the cell menu's, the password window's (its sentences through `tr_fill` in
+  `dialogs.rs`, marked), About's, the AutoFilter list's (`tr` calls added in `grid/menus.rs`, marked), Paste Special's, the Data
+  tab's Advanced and Slicer, File › Options' and the new WordArt's text (`wordart.rs`, marked, passes the translated default text).
+  A language's own catalog still wins; a test holds the four tables.
+
 - **A hosting page opens the workbooks** (`Services::host_owns_documents`, set by `apps/gridcraft-web/src/host.rs`, so
   only when a page frames the editor with `?host=parent`): the editor does not bring another workbook in beside the
   page's, or close it. `file.new`, `file.open` and `file.close` are refused with a message (`run` in

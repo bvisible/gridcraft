@@ -1419,6 +1419,25 @@ fn about_renders_every_tab() {
     }
 }
 
+// //// Neoffice — About links to nothing of the editor of origin in our builds (dialogs/about.rs): no Contributors or Models tab
+// (upstream's people, linked to GitHub), no "Part of ArtCraft", no link to upstream's site. The licence stays, in text.
+#[test]
+fn about_links_to_nothing_of_the_editor_of_origin() {
+    let mut h = harness(blank());
+    for tab in ["About", "Contributors"] {
+        h.state_mut().open_dialog("about", json!({"tab": tab}));
+        h.run_steps(2);
+        for upstream in ["getartcraft.com", "Part of ArtCraft"] {
+            assert!(h.query_by_label_contains(upstream).is_none(), "{tab}: About shows {upstream}");
+        }
+        for tab_label in ["Contributors", "Models"] {
+            assert!(h.query_by_label(tab_label).is_none(), "{tab}: About has the {tab_label} tab");
+        }
+        assert!(h.query_by_label_contains("MIT OR Apache-2.0").is_some(), "{tab}: About shows the licence");
+        h.state_mut().dialog = None;
+    }
+}
+
 #[test]
 fn column_autocomplete_completes_on_enter() {
     let mut s = blank();
