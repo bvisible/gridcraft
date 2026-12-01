@@ -73,6 +73,7 @@ impl SheetApp {
             let inbox = crate::ClipboardInbox::default();
             read(inbox.clone());
             self.clipboard_read = Some(inbox);
+            self.clipboard_read_at = self.session.active().map(|d| (d.uid, d.wb.active_sheet(), d.selection.clone()));
             return;
         }
         match self.system_clipboard_text() {
@@ -95,6 +96,14 @@ impl SheetApp {
         let Some(inbox) = &self.clipboard_read else { return };
         let Some(read) = inbox.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take() else { return };
         self.clipboard_read = None;
+        // Where Paste was clicked: the selection goes back there if it moved meanwhile; on another workbook or sheet, the
+        // paste is dropped rather than made somewhere the person did not ask.
+        if let Some((uid, sheet, selection)) = self.clipboard_read_at.take() {
+            match self.session.active_mut() {
+                Some(d) if d.uid == uid && d.wb.active_sheet() == sheet => d.selection = selection,
+                _ => return,
+            }
+        }
         let text = read.text.filter(|t| !t.is_empty()).map(|t| t.replace("\r\n", "\n"));
         match text {
             Some(text) if self.session.clipboard.is_none() || self.clipboard_text_at_copy.as_ref() != Some(&text) => {

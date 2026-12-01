@@ -657,3 +657,18 @@ fn a_host_that_reads_the_clipboard_at_once_never_waits_for_the_browser() {
     assert!(reads.borrow().is_empty());
     assert_eq!(value_at(&h, "D4"), Some(Value::from("now")));
 }
+
+#[test]
+fn browser_paste_lands_where_paste_was_clicked_when_the_read_arrives_late() {
+    let (reads, services) = browser_clipboard();
+    let mut h = harness(services);
+    h.state_mut().run("selection.set", json!({"cell": "D4"})).unwrap();
+    h.get_by_role_and_label(Role::Button, "Paste").click();
+    h.run_steps(2);
+    // The person clicks another cell before the browser answers.
+    h.state_mut().run("selection.set", json!({"cell": "H9"})).unwrap();
+    answer(&reads, gridcraft_ui_egui::ClipboardRead { text: Some("late".into()), ..Default::default() });
+    h.run_steps(2);
+    assert_eq!(value_at(&h, "D4"), Some(Value::from("late")));
+    assert_eq!(value_at(&h, "H9"), Some(Value::Empty));
+}

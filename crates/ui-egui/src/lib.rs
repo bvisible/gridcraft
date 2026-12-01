@@ -267,6 +267,9 @@ pub struct SheetApp {
     // //// Neoffice — the browser's read of the system clipboard for the ribbon or a menu's Paste, pasted on arrival
     // (app/clipboard.rs, `paste_clipboard_read`).
     clipboard_read: Option<ClipboardInbox>,
+    // //// Neoffice — where that Paste was asked (document uid, sheet, selection): a read that arrives after the person
+    // moved the selection pastes there, not on the new selection.
+    clipboard_read_at: Option<(u64, usize, gridcraft_engine::Selection)>,
     // //// Neoffice — the page's workbook opened with its password (its document uid): never saved back to the page, which
     // would replace the encrypted original with a copy in clear (hosted.rs).
     host_encrypted_original: Option<u64>,
