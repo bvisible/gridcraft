@@ -559,3 +559,101 @@ fn ribbon_paste_prefers_clipboard_text_over_a_picture() {
     assert_eq!(value_at(&h, "D2"), Some(Value::from("words")));
     assert!(pictures(&h).is_empty());
 }
+
+// //// Neoffice — the ribbon and menu Paste in the browser read the system clipboard asynchronously
+// (`Services::read_clipboard_async`): upstream pasted GridCraft's own copy there, so text copied in another program never
+// came in from the Paste button, and an older copy of the workbook was pasted in its place.
+
+/// A browser clipboard: each Paste click hands over an inbox, which the test fills when it chooses (the browser's answer).
+fn browser_clipboard() -> (Rc<RefCell<Vec<gridcraft_ui_egui::ClipboardInbox>>>, Services) {
+    let reads = Rc::new(RefCell::new(Vec::new()));
+    let started = reads.clone();
+    let services = Services { read_clipboard_async: Some(Box::new(move |inbox| started.borrow_mut().push(inbox))), ..Default::default() };
+    (reads, services)
+}
+
+fn answer(reads: &Rc<RefCell<Vec<gridcraft_ui_egui::ClipboardInbox>>>, read: gridcraft_ui_egui::ClipboardRead) {
+    let inbox = reads.borrow().last().cloned().unwrap();
+    *inbox.lock().unwrap() = Some(read);
+}
+
+#[test]
+fn browser_ribbon_paste_pastes_the_text_copied_elsewhere_not_an_older_copy_of_the_workbook() {
+    let (reads, services) = browser_clipboard();
+    let mut h = harness(services);
+    // An older copy made in the workbook, then text copied in another program.
+    h.state_mut().run("edit.copy", json!({"range": "A1:B2"})).unwrap();
+    h.state_mut().run("selection.set", json!({"cell": "D4"})).unwrap();
+    h.get_by_role_and_label(Role::Button, "Paste").click();
+    h.run_steps(2);
+    assert_eq!(reads.borrow().len(), 1, "one read of the clipboard per click");
+    assert_eq!(value_at(&h, "D4"), Some(Value::Empty), "nothing is pasted before the browser answers");
+
+    answer(&reads, gridcraft_ui_egui::ClipboardRead { text: Some("x\t1\r\ny\t2\r\n".into()), ..Default::default() });
+    h.run_steps(2);
+    assert_eq!(value_at(&h, "D4"), Some(Value::from("x")));
+    assert_eq!(value_at(&h, "E4"), Some(Value::number(1.0)));
+    assert_eq!(value_at(&h, "D5"), Some(Value::from("y")));
+    assert_eq!(value_at(&h, "E5"), Some(Value::number(2.0)));
+    assert!(h.state().message.is_none(), "{:?}", h.state().message);
+
+    // The answer is pasted once.
+    h.state_mut().run("selection.set", json!({"cell": "H1"})).unwrap();
+    h.run_steps(2);
+    assert_eq!(value_at(&h, "H1"), Some(Value::Empty));
+}
+
+#[test]
+fn browser_ribbon_paste_keeps_the_numbers_of_the_html_read_with_the_text() {
+    let (reads, services) = browser_clipboard();
+    let mut h = harness(services);
+    h.state_mut().run("selection.set", json!({"cell": "D4"})).unwrap();
+    h.get_by_role_and_label(Role::Button, "Paste").click();
+    h.run_steps(2);
+    let html = r#"<table><tr><td x:num="10000">Rp10,000.00</td></tr></table>"#;
+    answer(&reads, gridcraft_ui_egui::ClipboardRead { text: Some("Rp10,000.00".into()), html: Some(html.into()), refused: false });
+    h.run_steps(2);
+    assert_eq!(value_at(&h, "D4"), Some(Value::number(10000.0)));
+}
+
+#[test]
+fn browser_paste_the_browser_refuses_pastes_the_workbook_s_copy_or_says_to_use_the_keyboard() {
+    let (reads, services) = browser_clipboard();
+    let mut h = harness(services);
+    let refused = gridcraft_ui_egui::ClipboardRead { refused: true, ..Default::default() };
+
+    // No copy of the workbook's own: the person is told how to paste.
+    h.state_mut().run("selection.set", json!({"cell": "D4"})).unwrap();
+    h.get_by_role_and_label(Role::Button, "Paste").click();
+    h.run_steps(2);
+    answer(&reads, refused.clone());
+    h.run_steps(2);
+    assert_eq!(value_at(&h, "D4"), Some(Value::Empty));
+    let message = h.state().message.clone().map(|(_, text)| text).unwrap_or_default();
+    assert!(message.contains("Ctrl+V"), "{message:?}");
+    h.state_mut().message = None;
+
+    // A copy made in the workbook (its marquee shows what Paste pastes): that copy is pasted.
+    h.state_mut().run("edit.copy", json!({"range": "A1:B2"})).unwrap();
+    h.state_mut().run("selection.set", json!({"cell": "D8"})).unwrap();
+    h.get_by_role_and_label(Role::Button, "Paste").click();
+    h.run_steps(2);
+    answer(&reads, refused);
+    h.run_steps(2);
+    assert_eq!(value_at(&h, "D8"), Some(Value::from("Name")));
+    assert_eq!(value_at(&h, "E9"), Some(Value::number(42.0)));
+    assert!(h.state().message.is_none(), "{:?}", h.state().message);
+}
+
+#[test]
+fn a_host_that_reads_the_clipboard_at_once_never_waits_for_the_browser() {
+    // The desktop app has `paste_text`: the browser's read is never started there.
+    let (reads, mut services) = browser_clipboard();
+    services.paste_text = Some(Box::new(|| Some("now".into())));
+    let mut h = harness(services);
+    h.state_mut().run("selection.set", json!({"cell": "D4"})).unwrap();
+    h.get_by_role_and_label(Role::Button, "Paste").click();
+    h.run_steps(2);
+    assert!(reads.borrow().is_empty());
+    assert_eq!(value_at(&h, "D4"), Some(Value::from("now")));
+}

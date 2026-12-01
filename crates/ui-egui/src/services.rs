@@ -35,6 +35,11 @@ pub struct Services {
     /// Read the picture on the system clipboard for the ribbon and menu Paste commands when it
     /// holds no text (Cmd/Ctrl+V gets it from egui's `Event::PasteImage`).
     pub paste_image: Option<Box<dyn FnMut() -> Option<image::RgbaImage>>>,
+    // //// Neoffice — web: the ribbon and menu Paste read the system clipboard the browser's way, asynchronously, when the
+    // host has no `paste_text`. Upstream pastes GridCraft's own copy there: text copied in another program, or in the
+    // workbook of another tab, never came in from the Paste button or the right-click menu (only Ctrl+V brought it).
+    /// Web: start reading the system clipboard for the ribbon and menu Paste; what was read arrives in the inbox given.
+    pub read_clipboard_async: Option<Box<dyn Fn(ClipboardInbox)>>,
     /// Web: deliver a file to the user (name, bytes).
     pub download: Option<Download>,
     /// Web: start an asynchronous file pick; the bytes arrive later in `inbox`.
@@ -82,6 +87,22 @@ pub type HostOpenFailed = Box<dyn Fn(&str, &str)>;
 
 /// Shared queue of files read asynchronously (browser file picker, drag and drop).
 pub type Inbox = std::sync::Arc<std::sync::Mutex<Vec<(String, Vec<u8>)>>>;
+
+// //// Neoffice — what the browser read for the ribbon and menu Paste (`Services::read_clipboard_async`).
+/// The system clipboard as the browser read it for the ribbon and menu Paste.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ClipboardRead {
+    /// Its plain text, when it held some.
+    pub text: Option<String>,
+    /// The HTML flavour that came with the text, when there was one.
+    pub html: Option<String>,
+    /// The browser did not read it: the person said no, or the browser or the page does not allow it.
+    pub refused: bool,
+}
+
+// //// Neoffice — `Services::read_clipboard_async` delivers here, like `Inbox`.
+/// Where the browser puts what it read from the system clipboard.
+pub type ClipboardInbox = std::sync::Arc<std::sync::Mutex<Option<ClipboardRead>>>;
 
 // //// Neoffice — answers to the Nora pane's calls, delivered asynchronously by the host like `Inbox`.
 pub type NoraInbox = std::sync::Arc<std::sync::Mutex<Vec<craft_nora::HttpResponse>>>;

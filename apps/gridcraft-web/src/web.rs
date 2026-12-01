@@ -240,8 +240,12 @@ impl eframe::App for WebShell {
 fn services(inbox: Inbox, ctx: egui::Context) -> Services {
     let open_inbox = inbox.clone();
     let picture_ctx = ctx.clone();
+    // //// Neoffice — the ribbon and menu Paste read the system clipboard (read_clipboard).
+    let clipboard_ctx = ctx.clone();
     Services {
         copy_html: Some(Box::new(copy_html)),
+        // //// Neoffice — see read_clipboard.
+        read_clipboard_async: Some(Box::new(move |inbox| read_clipboard(inbox, clipboard_ctx.clone()))),
         open_async: Some(Box::new(move || {
             let inbox = open_inbox.clone();
             let ctx = ctx.clone();
@@ -325,6 +329,75 @@ fn copy_html(html: &str, text: &str) -> Result<(), String> {
         }
     });
     Ok(())
+}
+
+// //// Neoffice — added: the browser's read of the system clipboard for the ribbon and menu Paste
+// (`Services::read_clipboard_async`), which upstream does not have on the web (only Ctrl+V brought text in).
+/// Reads the system clipboard for the ribbon or a menu's Paste: its plain text and the HTML that
+/// came with it, or `refused` when the browser does not read it (the person said no, a page that
+/// frames the editor without `clipboard-read`, a browser without the API). The read starts in the
+/// frame of the click, while it still counts as the person's gesture; what was read arrives in
+/// `inbox`, and a repaint pastes it.
+fn read_clipboard(inbox: gridcraft_ui_egui::ClipboardInbox, ctx: egui::Context) {
+    let deliver = move |read: gridcraft_ui_egui::ClipboardRead| {
+        *inbox.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(read);
+        ctx.request_repaint();
+    };
+    let refused = gridcraft_ui_egui::ClipboardRead { refused: true, ..Default::default() };
+    let Some(clipboard) = web_sys::window().map(|w| w.navigator().clipboard()).filter(|c| !c.is_undefined() && !c.is_null()) else {
+        return deliver(refused);
+    };
+    let has = |method: &str| js_sys::Reflect::get(&clipboard, &method.into()).is_ok_and(|f| f.is_function());
+    // `read` gives the HTML flavour too; a browser that only has `readText` gives the text alone.
+    let (all, text_only) = if has("read") {
+        (Some(clipboard.read()), None)
+    } else if has("readText") {
+        (None, Some(clipboard.read_text()))
+    } else {
+        return deliver(refused);
+    };
+    wasm_bindgen_futures::spawn_local(async move {
+        let read = match (all, text_only) {
+            (Some(all), _) => match wasm_bindgen_futures::JsFuture::from(all).await {
+                Ok(items) => clipboard_items(&items).await,
+                Err(e) => {
+                    log::warn!("The browser did not read the clipboard: {e:?}");
+                    refused
+                }
+            },
+            (None, Some(text)) => match wasm_bindgen_futures::JsFuture::from(text).await {
+                Ok(text) => gridcraft_ui_egui::ClipboardRead { text: text.as_string(), ..Default::default() },
+                Err(e) => {
+                    log::warn!("The browser did not read the clipboard's text: {e:?}");
+                    refused
+                }
+            },
+            (None, None) => refused,
+        };
+        deliver(read);
+    });
+}
+
+// //// Neoffice — added: the text and HTML of what `navigator.clipboard.read()` answered (read_clipboard).
+/// The first plain text and the first HTML among the clipboard's items.
+async fn clipboard_items(items: &JsValue) -> gridcraft_ui_egui::ClipboardRead {
+    let mut read = gridcraft_ui_egui::ClipboardRead::default();
+    for item in js_sys::Array::from(items).iter() {
+        let Ok(item) = item.dyn_into::<web_sys::ClipboardItem>() else { continue };
+        let types: Vec<String> = item.types().iter().filter_map(|t| t.as_string()).collect();
+        for (mime, slot) in [("text/plain", &mut read.text), ("text/html", &mut read.html)] {
+            if slot.is_none() && types.iter().any(|t| t == mime) {
+                *slot = clipboard_text(&item, mime).await;
+            }
+        }
+    }
+    read
+}
+
+// //// Neoffice — added: one flavour of a clipboard item, as text (clipboard_items).
+async fn clipboard_text(item: &web_sys::ClipboardItem, mime: &str) -> Option<String> {
+    let blob = wasm_bindgen_futures::JsFuture::from(item.get_type(mime)).await.ok()?.dyn_into::<web_sys::Blob>().ok()?;
+    wasm_bindgen_futures::JsFuture::from(blob.text()).await.ok()?.as_string()
 }
 
 /// Opens `bytes` (a PDF) as an object URL in a hidden iframe and calls the iframe's own

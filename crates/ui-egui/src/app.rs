@@ -45,6 +45,8 @@ impl SheetApp {
             host_switch_allowed: false,
             host_protected_file: None,
             imports: None,
+            // //// Neoffice — see `clipboard_read`.
+            clipboard_read: None,
             host_encrypted_original: None,
             printing: Default::default(),
             print_feedback_seen: None,
@@ -150,6 +152,8 @@ impl SheetApp {
         updates_ui::tick(self, ctx);
         // Files read asynchronously (web file picker, dropped files).
         self.poll_async_opens();
+        // //// Neoffice — and the system clipboard the browser read for the ribbon or a menu's Paste.
+        self.paste_clipboard_read();
         self.autosave(ctx);
         self.update_title(ctx);
         self.request_hidden_paint(ctx);

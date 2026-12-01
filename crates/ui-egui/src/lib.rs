@@ -90,7 +90,8 @@ pub use clock::{monotonic_ms, now_ms};
 // //// Neoffice — `NoraInbox` and the pane's HTTP types are ours (services.rs): a host that connects the Nora pane makes
 // these calls and delivers these answers.
 pub use craft_nora::{HttpRequest, HttpResponse};
-pub use services::{Chrome, Inbox, NoraInbox, Services};
+// //// Neoffice — and `ClipboardInbox`, `ClipboardRead`: the browser's read of the system clipboard for the ribbon and menu Paste.
+pub use services::{Chrome, ClipboardInbox, ClipboardRead, Inbox, NoraInbox, Services};
 pub use state::{NoticeKind, OpenWindow, SaveAnswer, SheetView};
 pub mod desktop_theme;
 
@@ -263,6 +264,9 @@ pub struct SheetApp {
     host_protected_file: Option<u64>,
     // //// Neoffice — files the browser reads for Get Data when a page opens the workbooks, imported on arrival (hosted.rs).
     imports: Option<Inbox>,
+    // //// Neoffice — the browser's read of the system clipboard for the ribbon or a menu's Paste, pasted on arrival
+    // (app/clipboard.rs, `paste_clipboard_read`).
+    clipboard_read: Option<ClipboardInbox>,
     // //// Neoffice — the page's workbook opened with its password (its document uid): never saved back to the page, which
     // would replace the encrypted original with a copy in clear (hosted.rs).
     host_encrypted_original: Option<u64>,

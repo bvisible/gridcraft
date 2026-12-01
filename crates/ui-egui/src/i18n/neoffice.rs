@@ -100,6 +100,10 @@ const FRENCH: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Ce classeur est protégé par mot de passe : GridCraft ne sait pas l'enregistrer chiffré, l'original reste intact dans le Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Le navigateur n'a pas permis à l'éditeur de lire le presse-papiers. Collez avec Ctrl+V (⌘V sur Mac).",
+    ),
 ];
 
 /// The same in German.
@@ -194,6 +198,10 @@ const GERMAN: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Diese Arbeitsmappe ist durch ein Passwort geschützt: GridCraft kann sie nicht verschlüsselt speichern, daher bleibt das Original unverändert im Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Der Browser hat dem Editor nicht erlaubt, die Zwischenablage zu lesen. Fügen Sie mit Ctrl+V (⌘V auf dem Mac) ein.",
+    ),
 ];
 
 /// The same in Spanish.
@@ -279,6 +287,10 @@ const SPANISH: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Este libro está protegido con contraseña: GridCraft no puede guardarlo cifrado, así que el original permanece intacto en el Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "El navegador no permitió al editor leer el portapapeles. Pegue con Ctrl+V (⌘V en Mac).",
+    ),
 ];
 
 /// The same in Brazilian Portuguese.
@@ -360,6 +372,10 @@ const PORTUGUESE: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Esta pasta de trabalho está protegida por senha: o GridCraft não consegue salvá-la criptografada, então o original permanece intacto no Drive.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "O navegador não permitiu que o editor lesse a área de transferência. Cole com Ctrl+V (⌘V no Mac).",
     ),
 ];
 
@@ -449,6 +465,10 @@ const RUSSIAN: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Эта книга защищена паролем: GridCraft не может сохранить её в зашифрованном виде, поэтому оригинал в Drive остаётся без изменений.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Браузер не разрешил редактору прочитать буфер обмена. Вставьте с помощью Ctrl+V (⌘V на Mac).",
+    ),
 ];
 
 /// The same in Czech.
@@ -524,6 +544,10 @@ const CZECH: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Tento sešit je chráněn heslem: GridCraft jej nedokáže uložit šifrovaně, takže originál na Drive zůstane nedotčen.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Prohlížeč editoru nedovolil číst schránku. Vložte pomocí Ctrl+V (⌘V na Macu).",
     ),
 ];
 
@@ -613,6 +637,10 @@ const JAPANESE: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "このブックはパスワードで保護されています: GridCraft は暗号化した状態で保存できないため、元のファイルは Drive 上でそのまま残ります。",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "ブラウザーがエディターによるクリップボードの読み取りを許可しませんでした。Ctrl+V（Macでは⌘V）で貼り付けてください。",
+    ),
 ];
 
 /// The same in Simplified Chinese.
@@ -679,6 +707,10 @@ const CHINESE: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "此工作簿受密码保护：GridCraft 无法以加密方式保存，因此 Drive 中的原始文件保持不变。",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "浏览器未允许编辑器读取剪贴板。请使用 Ctrl+V（Mac 上为 ⌘V）粘贴。",
     ),
 ];
 
@@ -762,6 +794,10 @@ const KOREAN: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "이 통합 문서는 암호로 보호되어 있습니다: GridCraft는 암호화된 상태로 저장할 수 없으므로 Drive의 원본은 그대로 유지됩니다.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "브라우저가 편집기의 클립보드 읽기를 허용하지 않았습니다. Ctrl+V(Mac에서는 ⌘V)로 붙여넣으세요.",
+    ),
 ];
 
 /// The same in Serbian (Latin script, ekavian, as upstream's `sr.rs`).
@@ -840,6 +876,10 @@ const SERBIAN: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Ova radna sveska je zaštićena lozinkom: GridCraft je ne može sačuvati šifrovanu, pa original na Drive ostaje netaknut.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Прегледач није дозволио уређивачу да чита клипборд. Налепите помоћу Ctrl+V (⌘V на Mac-у).",
     ),
 ];
 
@@ -929,6 +969,10 @@ const GREEK: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Αυτό το βιβλίο εργασίας προστατεύεται με κωδικό πρόσβασης: το GridCraft δεν μπορεί να το αποθηκεύσει κρυπτογραφημένο, οπότε το πρωτότυπο παραμένει αμετάβλητο στο Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Το πρόγραμμα περιήγησης δεν επέτρεψε στον επεξεργαστή να διαβάσει το πρόχειρο. Επικολλήστε με Ctrl+V (⌘V σε Mac).",
+    ),
 ];
 
 /// The same in Turkish.
@@ -1007,6 +1051,10 @@ const TURKISH: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Bu çalışma kitabı bir parolayla korunuyor: GridCraft onu şifreli olarak kaydedemez, bu yüzden özgün dosya Drive'da olduğu gibi kalır.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Tarayıcı, düzenleyicinin panoyu okumasına izin vermedi. Ctrl+V (Mac'te ⌘V) ile yapıştırın.",
     ),
 ];
 
@@ -1092,6 +1140,10 @@ const POLISH: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Ten skoroszyt jest chroniony hasłem: GridCraft nie może zapisać go zaszyfrowanego, więc oryginał pozostaje nietknięty w Drive.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Przeglądarka nie pozwoliła edytorowi odczytać schowka. Wklej, używając Ctrl+V (⌘V na Macu).",
     ),
 ];
 
@@ -1181,6 +1233,10 @@ const ITALIAN: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Questa cartella di lavoro è protetta da password: GridCraft non può salvarla cifrata, quindi l'originale resta intatto nel Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Il browser non ha consentito all'editor di leggere gli appunti. Incolla con Ctrl+V (⌘V su Mac).",
+    ),
 ];
 
 /// The same in Ukrainian.
@@ -1257,6 +1313,10 @@ const UKRAINIAN: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Цю книгу захищено паролем: GridCraft не може зберегти її зашифрованою, тож оригінал залишається без змін у Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Браузер не дозволив редактору читати буфер обміну. Вставте за допомогою Ctrl+V (⌘V на Mac).",
+    ),
 ];
 
 /// The same in Vietnamese.
@@ -1329,6 +1389,10 @@ const VIETNAMESE: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Sổ làm việc này được bảo vệ bằng mật khẩu: GridCraft không thể lưu ở dạng mã hóa, nên bản gốc vẫn còn nguyên trên Drive.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Trình duyệt không cho phép trình soạn thảo đọc bộ nhớ tạm. Hãy dán bằng Ctrl+V (⌘V trên Mac).",
     ),
 ];
 
@@ -1421,6 +1485,10 @@ const DUTCH: &[(&str, &str)] = &[
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Deze werkmap is beveiligd met een wachtwoord: GridCraft kan hem niet versleuteld opslaan, dus het origineel blijft ongewijzigd op Drive.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "De browser stond de editor niet toe het klembord te lezen. Plak met Ctrl+V (⌘V op een Mac).",
+    ),
 ];
 
 /// The same in Romanian.
@@ -1508,6 +1576,10 @@ const ROMANIAN: &[(&str, &str)] = &[
     (
         "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.",
         "Acest registru este protejat prin parolă: GridCraft nu îl poate salva criptat, așa că originalul rămâne neatins în Drive.",
+    ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Browserul nu i-a permis editorului să citească clipboard-ul. Lipiți cu Ctrl+V (⌘V pe Mac).",
     ),
 ];
 

@@ -32,6 +32,13 @@ impl SheetApp {
     /// clipboard is pasted instead, which reports "Nothing to paste.". Other text means the
     /// clipboard has moved on, so the cut's text is forgotten and pastes normally later.
     pub fn paste_external(&mut self, text: String) {
+        // //// Neoffice — the body moved to `paste_external_read`, which also takes the HTML the browser read with the text.
+        self.paste_external_read(text, None);
+    }
+
+    // //// Neoffice — upstream's `paste_external`, with the HTML flavour already read when the browser read the clipboard
+    // (`Some`, paste_clipboard_read); `None` asks the host's `paste_html` as upstream does.
+    fn paste_external_read(&mut self, text: String, read_html: Option<Option<String>>) {
         if Self::same_clipboard_text(Some(&text), self.cut_text.as_deref()) {
             if self.session.clipboard.is_none() {
                 return self.run_or_alert("edit.paste", json!({}));
@@ -39,7 +46,11 @@ impl SheetApp {
         } else {
             self.cut_text = None;
         }
-        let html = self.services.paste_html.as_mut().and_then(|read| read());
+        // //// Neoffice — the HTML the browser read comes first.
+        let html = match read_html {
+            Some(html) => html,
+            None => self.services.paste_html.as_mut().and_then(|read| read()),
+        };
         let params = match html {
             Some(html) => json!({"text": text, "html": html}),
             None => json!({"text": text}),
@@ -52,6 +63,18 @@ impl SheetApp {
     /// the text that was there when GridCraft last copied without publishing, GridCraft's own
     /// clipboard is pasted.
     pub fn paste_from_clipboard(&mut self) {
+        // //// Neoffice — in the browser (no `paste_text`), the system clipboard is read the browser's way, asynchronously:
+        // the paste is made when the read arrives (`paste_clipboard_read`). Upstream pasted GridCraft's own copy here, so
+        // text copied in another program or in another tab's workbook never came in from the Paste button or a menu, and
+        // an older copy of this workbook was pasted in its place.
+        if self.services.paste_text.is_none()
+            && let Some(read) = &self.services.read_clipboard_async
+        {
+            let inbox = crate::ClipboardInbox::default();
+            read(inbox.clone());
+            self.clipboard_read = Some(inbox);
+            return;
+        }
         match self.system_clipboard_text() {
             Some(text) if self.session.clipboard.is_none() || self.clipboard_text_at_copy.as_ref() != Some(&text) => self.paste_external(text),
             Some(_) => self.run_or_alert("edit.paste", json!({})),
@@ -59,6 +82,27 @@ impl SheetApp {
                 Some(image) => self.paste_picture(image),
                 None => self.run_or_alert("edit.paste", json!({})),
             },
+        }
+    }
+
+    // //// Neoffice — added: the end of the ribbon or a menu's Paste in the browser (`paste_from_clipboard`).
+    /// Pastes what the browser read from the system clipboard, once it has arrived: its text as
+    /// `paste_from_clipboard` pastes a host clipboard's, with the HTML that came with it. With no
+    /// text, GridCraft's own copy is pasted. When the browser did not read the clipboard and
+    /// GridCraft has no copy of its own, the person is told to paste with the keyboard, which the
+    /// browser always allows.
+    pub(crate) fn paste_clipboard_read(&mut self) {
+        let Some(inbox) = &self.clipboard_read else { return };
+        let Some(read) = inbox.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take() else { return };
+        self.clipboard_read = None;
+        let text = read.text.filter(|t| !t.is_empty()).map(|t| t.replace("\r\n", "\n"));
+        match text {
+            Some(text) if self.session.clipboard.is_none() || self.clipboard_text_at_copy.as_ref() != Some(&text) => {
+                self.paste_external_read(text, Some(read.html.filter(|h| !h.is_empty())));
+            }
+            Some(_) => self.run_or_alert("edit.paste", json!({})),
+            None if read.refused && self.session.clipboard.is_none() => self.alert(CLIPBOARD_REFUSED.into()),
+            None => self.run_or_alert("edit.paste", json!({})),
         }
     }
 
@@ -104,6 +148,10 @@ impl SheetApp {
         }
     }
 }
+
+// //// Neoffice — the browser did not read the clipboard for a Paste (the person said no, or the page does not allow it).
+/// Shown when the browser did not read the clipboard and GridCraft has no copy of its own to paste.
+pub(crate) const CLIPBOARD_REFUSED: &str = "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).";
 
 /// Largest clipboard picture pasted, per side and in total (an 8K screenshot fits).
 const MAX_PICTURE_SIDE: u32 = 16_384;
