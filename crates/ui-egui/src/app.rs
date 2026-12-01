@@ -49,6 +49,8 @@ impl SheetApp {
             clipboard_read: None,
             clipboard_read_at: None,
             host_encrypted_original: None,
+            // //// Neoffice — see `host_read_only_original`.
+            host_read_only_original: None,
             printing: Default::default(),
             print_feedback_seen: None,
             synthetic: Default::default(),

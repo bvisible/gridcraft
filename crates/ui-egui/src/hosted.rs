@@ -10,6 +10,10 @@
 //!   bridge to the page never sees it. GridCraft cannot write an encrypted workbook, so that workbook is never handed
 //!   back to the page: Save, Save As and the title bar's Save send nothing (an encrypted original in the Drive is never
 //!   replaced by a copy in clear), a message bar says why, and the workbook stays marked as changed.
+//! - **The page's workbook is reserved by its author** (a password to modify, upstream's since v0.20.0). The inbox asks
+//!   for that password or a read-only open with the same dialog, let through the same way. With the password the
+//!   workbook is the page's as any other; opened read-only it is never handed back to the page (upstream's rule: a
+//!   read-only open never saves over its reserved file), and a message bar says why.
 //! - **Data › Get Data**, and every command that asks for a file to import (`data.getData`, `data.fromTextCsv`), opens
 //!   the browser's file picker, which would bring the file in as a second workbook beside the page's. Here it imports
 //!   the text, CSV or JSON file into the page's workbook, in a new sheet, as Excel's Get Data does.
@@ -34,6 +38,25 @@ const MAX_SHEET_NAME_CHARS: usize = 31;
 /// product's name, which our builds show as theirs (`brand::rebrand`).
 pub(crate) const SAVE_IN_CLEAR_REFUSED: &str =
     "This workbook is protected by a password: GridCraft can't save it encrypted, so the original stays untouched in the Drive.";
+
+/// What the message bar says when a save of the page's workbook opened read-only (it is reserved by its author: a
+/// password to modify) is refused. `GridCraft` is the product's name, as above.
+pub(crate) const SAVE_READ_ONLY_REFUSED: &str =
+    "This workbook is reserved by its author and was opened read-only: GridCraft doesn't save over it, so the original stays untouched in the Drive.";
+
+/// What a `file.open` of the page's workbook keeps it from ([`SheetApp::hosted_open_keeps`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct HostedOpen {
+    /// Opened with its password: never saved back in clear.
+    encrypted: bool,
+    /// Reserved by its author and opened read-only: never saved over.
+    read_only: bool,
+}
+
+/// Whether `file.open`'s `params` ask for a read-only open (the password-to-modify dialog's Read Only).
+fn read_only(params: &Json) -> bool {
+    params.get("readOnly").and_then(Json::as_bool) == Some(true)
+}
 
 /// A fingerprint of a file's bytes as `file.open` carries them (`base64`), to tell the page's file from another.
 pub(crate) fn fingerprint(base64: &str) -> u64 {
@@ -62,11 +85,12 @@ fn title_for_the_page(name: &str, title: &str) -> Option<String> {
 }
 
 impl SheetApp {
-    /// Whether `file.open` with these `params` opens the page's password-protected workbook with the password the person
-    /// typed: the one open the guard of `host_owns_documents` lets through besides the inbox's own.
+    /// Whether `file.open` with these `params` opens the page's password-protected workbook with what the person gave
+    /// its dialog (the password, the password to modify, or a read-only open): the one open the guard of
+    /// `host_owns_documents` lets through besides the inbox's own.
     pub(crate) fn opens_the_pages_protected_workbook(&self, id: &str, params: &Json) -> bool {
         id == "file.open"
-            && params.get("password").is_some_and(Json::is_string)
+            && (params.get("password").is_some_and(Json::is_string) || params.get("modifyPassword").is_some_and(Json::is_string) || read_only(params))
             && self.host_protected_file.is_some()
             && params.get("base64").and_then(Json::as_str).map(fingerprint) == self.host_protected_file
     }
@@ -77,16 +101,27 @@ impl SheetApp {
         self.host_protected_file = self.services.host_owns_documents.then(|| fingerprint(base64));
     }
 
+    /// What the page's workbook is kept from, by the `params` of the `file.open` that `protected` says opens it (see
+    /// [`SheetApp::opens_the_pages_protected_workbook`]): opened with its password, it is never saved back in clear;
+    /// opened read-only, never saved over. Taken before the command runs, which consumes them.
+    pub(crate) fn hosted_open_keeps(protected: bool, params: &Json) -> HostedOpen {
+        HostedOpen { encrypted: protected && params.get("password").is_some_and(Json::is_string), read_only: protected && read_only(params) }
+    }
+
     /// After a command [`SheetApp::run`] ran: once a `file.open` succeeds the password dialog has nothing left to let
-    /// through, and when that open was the page's workbook with its password (`protected`), the workbook it opened is
-    /// the one that is never saved back to the page. `name` is the file `file.open` was given.
-    pub(crate) fn after_a_hosted_open(&mut self, id: &str, protected: bool, opened: bool, name: Option<&str>) {
+    /// through, and when that open was the page's workbook with its password or read-only (`kept`), the workbook it
+    /// opened is the one that is never saved back to the page. `name` is the file `file.open` was given.
+    pub(crate) fn after_a_hosted_open(&mut self, id: &str, kept: HostedOpen, opened: bool, name: Option<&str>) {
         if id != "file.open" || !opened {
             return;
         }
         self.host_protected_file = None;
-        if protected {
-            self.host_encrypted_original = self.session.active().map(|d| d.uid);
+        let opened_uid = self.session.active().map(|d| d.uid);
+        if kept.encrypted {
+            self.host_encrypted_original = opened_uid;
+        }
+        if kept.read_only {
+            self.host_read_only_original = opened_uid;
         }
         if self.services.host_owns_documents {
             self.title_the_pages_import(name.unwrap_or_default());
@@ -128,6 +163,31 @@ impl SheetApp {
     /// the workbook keeps its changes marked as unsaved.
     pub(crate) fn refuse_to_save_in_clear(&mut self) {
         let text = self.ui.language.tr(SAVE_IN_CLEAR_REFUSED).to_string();
+        self.notice = Some(crate::Notice { text, kind: crate::NoticeKind::Warning, action: None });
+    }
+
+    /// Whether the active workbook is the page's, reserved by its author and opened read-only: nothing of it goes back
+    /// to the page, which would save over the reserved original (upstream's rule for a file on disk).
+    pub(crate) fn keeps_the_pages_read_only_original(&self) -> bool {
+        self.services.host_owns_documents
+            && self.host_read_only_original.is_some()
+            && self.session.active().map(|d| d.uid) == self.host_read_only_original
+    }
+
+    /// Whether a save of the active workbook must not reach the page: the page's workbook opened with its password, or
+    /// read-only.
+    pub(crate) fn keeps_the_pages_original(&self) -> bool {
+        self.keeps_the_pages_encrypted_original() || self.keeps_the_pages_read_only_original()
+    }
+
+    /// A save that [`SheetApp::keeps_the_pages_original`] refuses: nothing is handed to the page, the message bar says
+    /// why (the password's reason first), and the workbook keeps its changes marked as unsaved.
+    pub(crate) fn refuse_to_save_over_the_pages_original(&mut self) {
+        if self.keeps_the_pages_encrypted_original() {
+            self.refuse_to_save_in_clear();
+            return;
+        }
+        let text = self.ui.language.tr(SAVE_READ_ONLY_REFUSED).to_string();
         self.notice = Some(crate::Notice { text, kind: crate::NoticeKind::Warning, action: None });
     }
 

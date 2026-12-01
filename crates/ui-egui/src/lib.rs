@@ -297,6 +297,9 @@ pub struct SheetApp {
     // //// Neoffice — the page's workbook opened with its password (its document uid): never saved back to the page, which
     // would replace the encrypted original with a copy in clear (hosted.rs).
     host_encrypted_original: Option<u64>,
+    // //// Neoffice — the page's workbook reserved by its author (a password to modify, v0.20.0) and opened read-only (its
+    // document uid): never saved back to the page, which would save over the reserved original (hosted.rs).
+    host_read_only_original: Option<u64>,
     pub printing: printing::State,
     print_feedback_seen: Option<printing::Feedback>,
     /// Synthetic input from agents, one batch per step (drags need several steps).
@@ -406,7 +409,8 @@ pub struct SheetApp {
 // another workbook in, close the page's, or (since v0.13 gave every workbook a window of its own) open, hide, switch to or close
 // a window, which leaves the page with more than its one workbook in view, or with none (closing the last window closes the
 // workbook, and an empty editor starts a blank one). `run` refuses them, the command search does not list them, and the View
-// tab draws no button for them.
+// tab draws no button for them. `ui.window.close` (v0.20.0: the title bar's close button of a frameless desktop window, as a
+// command) too: the browser ignores it today, but the page's window is never the editor's to close.
 pub(crate) fn hidden_from_a_host(id: &str) -> bool {
     matches!(
         id,
@@ -418,6 +422,7 @@ pub(crate) fn hidden_from_a_host(id: &str) -> bool {
             | "view.switchWindows"
             | "view.hideWindow"
             | "view.unhideWindow"
+            | "ui.window.close"
     ) || id.starts_with("window.")
 }
 

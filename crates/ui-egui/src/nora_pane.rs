@@ -886,6 +886,13 @@ fn save(app: &mut SheetApp) -> Result<Json, String> {
 the original stays untouched"
             .to_string());
     }
+    // The page's workbook reserved by its author and opened read-only is never saved over its original (hosted.rs).
+    if app.keeps_the_pages_read_only_original() {
+        app.refuse_to_save_over_the_pages_original();
+        return Err("this workbook is reserved by its author and was opened read-only: nothing was saved, the original stays \
+untouched; the person can reopen it with the password to modify it"
+            .to_string());
+    }
     let d = app.session.active().ok_or_else(|| NO_WORKBOOK.to_string())?;
     let has_file = d.path.is_some();
     if !has_file && app.services.download.is_none() {

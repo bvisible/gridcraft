@@ -526,3 +526,86 @@ fn a_button_still_runs_an_ordinary_command_for_a_host_that_opens_the_workbooks()
     app.run("control.press", json!({"id": button, "approve": true})).unwrap();
     assert_eq!(app.session.active().unwrap().wb.active().unwrap().value(CellRef::parse("B2").unwrap()), Value::Number(9.0));
 }
+
+const MODIFY_PW: &str = "synthetic-modify-pw-8817";
+
+/// What the message bar says when a save of the page's workbook opened read-only is refused (English, the harness's
+/// language; `GridCraft` is what our builds show as NeoGrille).
+const SAVE_READ_ONLY_REFUSED: &str =
+    "This workbook is reserved by its author and was opened read-only: GridCraft doesn't save over it, so the original stays untouched in the Drive.";
+
+/// A workbook with 42 in A1, reserved by its author with the password to modify `MODIFY_PW` (upstream's since v0.20.0).
+fn reserved_bytes() -> Vec<u8> {
+    let mut s = Session::new();
+    s.new_workbook();
+    s.run("cell.set", json!({"cell": "A1", "input": "42"})).unwrap();
+    let mut wb = (*s.active().unwrap().wb).clone();
+    wb.write_reservation = Some(gridcraft_engine::model::WriteReservation {
+        password: Some(gridcraft_engine::model::PasswordHash::new_sha512(MODIFY_PW, b"0123456789abcdef")),
+        ..Default::default()
+    });
+    gridcraft_engine::io::save_bytes(&wb, "book.xlsx").unwrap()
+}
+
+/// The page's workbook reserved by its author (a password to modify, v0.20.0): the editor asks for that password or a
+/// read-only open with the dialog it has without a page, and the guard lets that one file through. With the password the
+/// workbook goes back to the page as any other; opened read-only it never does (upstream's rule: a read-only open never
+/// saves over its reserved file), a message bar says why and the changes stay unsaved. The guard is up again afterwards.
+#[test]
+fn the_pages_reserved_workbook_opens_with_its_password_to_modify_or_read_only() {
+    for read_only in [false, true] {
+        let inbox = Inbox::default();
+        let handed = Handed::default();
+        let mut h = harness(hosted(&inbox, &handed));
+        inbox.lock().unwrap().push(("Reserved.xlsx".into(), reserved_bytes()));
+        h.run_steps(3);
+        assert_eq!(dialog(&h).as_deref(), Some("openPassword"), "the editor asks for the password to modify");
+        assert!(h.state().message.is_none(), "no error box: the dialog asks instead");
+        let values = &mut h.state_mut().dialog.as_mut().unwrap().values;
+        if read_only {
+            values.insert("readOnly".into(), json!(true));
+        } else {
+            values.insert("modifyPassword".into(), json!(MODIFY_PW));
+        }
+        h.get_by_label("   OK   ").click();
+        h.run_steps(3);
+        assert!(h.state().message.is_none(), "read only {read_only}: {:?}", h.state().message);
+        assert_eq!(value(&h, "A1"), Value::Number(42.0), "read only {read_only}: the page's workbook is open");
+        assert_eq!(h.state().session.documents().len(), 1, "the page's workbook is the only one");
+        h.state_mut().notice = None;
+        h.state_mut().run("cell.set", json!({"cell": "B1", "input": "7"})).unwrap();
+        h.run_steps(2);
+        press_cmd_s(&mut h);
+        if read_only {
+            h.state_mut().run_or_alert("file.saveAs", json!({}));
+            h.run_steps(3);
+            assert!(handed.lock().unwrap().is_empty(), "nothing went to the page: {:?}", handed.lock().unwrap());
+            assert_eq!(h.state().notice.as_ref().map(|n| n.text.as_str()), Some(SAVE_READ_ONLY_REFUSED));
+            assert!(h.state().session.active().unwrap().is_dirty(), "the changes stay marked as unsaved");
+        } else {
+            assert_eq!(handed.lock().unwrap().as_slice(), ["Reserved.xlsx".to_string()], "saved to the page");
+            assert_ne!(h.state().notice.as_ref().map(|n| n.text.as_str()), Some(SAVE_READ_ONLY_REFUSED));
+        }
+        // The dialog's open went through once: another `file.open`, read-only or with the password, is refused again.
+        let b64 = gridcraft_engine::io::base64_encode(&reserved_bytes());
+        for extra in [json!({"readOnly": true}), json!({"modifyPassword": MODIFY_PW})] {
+            let mut params = json!({"name": "Other.xlsx", "base64": b64});
+            params.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            assert!(h.state_mut().run("file.open", params).is_err(), "read only {read_only}: {extra}");
+        }
+        assert_eq!(h.state().session.documents().len(), 1);
+    }
+}
+
+/// `ui.window.close` (v0.20.0, the frameless desktop window's close button as a command) is refused where a page hosts the
+/// editor: the page's window is never the editor's to close. Without a page it is upstream's command.
+#[test]
+fn a_hosting_page_s_window_is_never_closed_by_the_editor() {
+    let inbox = Inbox::default();
+    let handed = Handed::default();
+    let mut h = harness(hosted(&inbox, &handed));
+    let refused = h.state_mut().run("ui.window.close", json!({}));
+    assert!(refused.is_err(), "{refused:?}");
+    let mut plain = harness(Services::default());
+    assert!(plain.state_mut().run("ui.window.close", json!({})).is_ok(), "upstream's command without a page");
+}
