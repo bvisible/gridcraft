@@ -454,7 +454,11 @@ impl Dialog {
                 // The file rides along in the values (`path` on the desktop, `name` and `base64`
                 // on the web) and goes back to `file.open` with the password.
                 let source = p("path").as_str().or(p("name").as_str()).map(str::to_string).unwrap_or_default();
-                let file = std::path::Path::new(&source).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("This workbook").to_string();
+                // //// Neoffice — the window's sentences in the person's language (`tr_fill`, i18n/neoffice.rs); upstream writes them with
+                // `format!` in English, "This workbook" included.
+                let lang = app.ui.language;
+                let file =
+                    std::path::Path::new(&source).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or(lang.tr("This workbook")).to_string();
                 // An empty password from the start, so OK on the untouched field says "incorrect"
                 // rather than asking for the password again.
                 let mut values = params.clone();
@@ -467,7 +471,11 @@ impl Dialog {
                         "Password",
                         "file.open",
                         vec![
-                            Note(format!("'{file}' is reserved by its author. Enter the password to modify it, or open it read-only.")),
+                            // //// Neoffice — in the person's language (see `lang` above).
+                            Note(lang.tr_fill(
+                                "'{file}' is reserved by its author. Enter the password to modify it, or open it read-only.",
+                                &[("file", &file)],
+                            )),
                             Password { key: "modifyPassword", label: "Password:" },
                             Check { key: "readOnly", label: "Read Only" },
                         ],
@@ -479,7 +487,8 @@ impl Dialog {
                     "openPassword",
                     "Password",
                     "file.open",
-                    vec![Note(format!("'{file}' is protected.")), Password { key: "password", label: "Password:" }],
+                    // //// Neoffice — in the person's language (see `lang` above).
+                    vec![Note(lang.tr_fill("'{file}' is protected.", &[("file", &file)])), Password { key: "password", label: "Password:" }],
                     values,
                 )
             }
@@ -1038,7 +1047,8 @@ impl Dialog {
             "agents" => Dialog::custom("agents", "Agent Control", json!({})),
             "about" => {
                 // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME), upstream's otherwise.
-                let mut d = Dialog::custom("about", &format!("About {}", crate::brand::name()), json!({}));
+                // //// Neoffice — and in the person's language (`tr_fill`, i18n/neoffice.rs).
+                let mut d = Dialog::custom("about", &app.ui.language.tr_fill("About {name}", &[("name", crate::brand::name())]), json!({}));
                 d.tab = match p("tab").as_str() {
                     Some(t @ ("Contributors" | "Models")) => t.to_string(),
                     _ => "About".into(),

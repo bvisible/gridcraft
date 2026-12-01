@@ -39,7 +39,10 @@ pub(crate) fn gallery(app: &mut SheetApp, ui: &mut Ui) {
             ui.painter().rect_stroke(r, 4.0, egui::Stroke::new(1.0, t.input_border), egui::StrokeKind::Inside);
             paint_sample(&ui.painter().with_clip_rect(r), r, style, &theme);
             if resp.on_hover_text(style.name).clicked() {
-                app.run_or_alert("insert.wordArt", json!({"style": style.name}));
+                // //// Neoffice — the new WordArt's text in the person's language ("Votre texte ici"): upstream's default is the engine's
+                // English `DEFAULT_TEXT`.
+                let text = app.ui.language.tr(gridcraft_engine::cmd::wordart::DEFAULT_TEXT).to_string();
+                app.run_or_alert("insert.wordArt", json!({"style": style.name, "text": text}));
                 ui.close();
             }
             if (i + 1) % 5 == 0 {

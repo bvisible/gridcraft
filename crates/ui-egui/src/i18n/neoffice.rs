@@ -1704,6 +1704,220 @@ const STATUS_BAR_SPANISH: &[(&str, &str)] = &[
     ("Zoom Out", "Alejar"),
 ];
 
+// //// Neoffice — upstream's interface words left in English in a French workbook (the tester of 01.12): the cell menu's, the
+// //// password window's, About's, the filter list's, Paste Special's, the Data tab's Advanced and Slicer, File › Options' and the
+// //// new WordArt's text. In the languages of the status bar's words, as those are (a language's own catalog still wins: German
+// //// has the cell menu's); each table has the same English strings, in the same order. Haiku, 01.12.2026, the French read against
+// //// Excel's.
+
+/// Upstream's interface words in French.
+const INTERFACE_FRENCH: &[(&str, &str)] = &[
+    ("Insert…", "Insérer…"),
+    ("Delete…", "Supprimer…"),
+    ("Filter by Selected Cell's Value", "Filtrer par la valeur de la cellule sélectionnée"),
+    ("New Comment", "Nouveau commentaire"),
+    ("Pick From Drop-down List…", "Choisir dans la liste déroulante…"),
+    ("Define Name…", "Définir un nom…"),
+    ("Link…", "Lien…"),
+    ("Password", "Mot de passe"),
+    ("Password:", "Mot de passe :"),
+    ("Show password", "Afficher le mot de passe"),
+    ("Read Only", "Lecture seule"),
+    ("Cancel", "Annuler"),
+    ("The password is incorrect.", "Le mot de passe est incorrect."),
+    (
+        "'{file}' is reserved by its author. Enter the password to modify it, or open it read-only.",
+        "« {file} » est réservé par son auteur. Saisissez le mot de passe pour le modifier, ou ouvrez-le en lecture seule.",
+    ),
+    ("'{file}' is protected.", "« {file} » est protégé."),
+    ("This workbook", "Ce classeur"),
+    ("About {name}", "À propos de {name}"),
+    ("A clean-room, open-source, Rust-native spreadsheet.", "Un tableur open source, écrit de zéro en Rust."),
+    ("Open source under MIT OR Apache-2.0.", "Open source, sous licence MIT OR Apache-2.0."),
+    ("Version {version}", "Version {version}"),
+    ("Built from {commit}", "Compilé à partir de {commit}"),
+    ("Your text here", "Votre texte ici"),
+    ("Sort Ascending", "Trier par ordre croissant"),
+    ("Sort Descending", "Trier par ordre décroissant"),
+    ("Search", "Rechercher"),
+    ("(Select All)", "(Sélectionner tout)"),
+    ("(Select All Search Results)", "(Sélectionner tous les résultats de la recherche)"),
+    ("Clear Filter", "Effacer le filtre"),
+    ("Apply", "Appliquer"),
+    ("Paste Special", "Collage spécial"),
+    ("Advanced", "Avancé"),
+    ("Advanced Filter", "Filtre avancé"),
+    ("Slicer", "Segment"),
+    ("Insert a slicer to filter a table", "Insérer un segment pour filtrer un tableau"),
+    ("Highlight the active cell's row", "Mettre en évidence la ligne de la cellule active"),
+    ("Options|Editing", "Options d'édition"),
+    ("Display options for this workbook", "Options d'affichage de ce classeur"),
+    ("Show horizontal scroll bar", "Afficher la barre de défilement horizontale"),
+    ("Show vertical scroll bar", "Afficher la barre de défilement verticale"),
+    ("Show sheet tabs", "Afficher les onglets de classeur"),
+];
+
+/// Upstream's interface words in German.
+const INTERFACE_GERMAN: &[(&str, &str)] = &[
+    ("Insert…", "Einfügen…"),
+    ("Delete…", "Löschen…"),
+    ("Filter by Selected Cell's Value", "Nach Wert der ausgewählten Zelle filtern"),
+    ("New Comment", "Neuer Kommentar"),
+    ("Pick From Drop-down List…", "Aus Dropdown-Liste auswählen…"),
+    ("Define Name…", "Namen definieren…"),
+    ("Link…", "Link…"),
+    ("Password", "Passwort"),
+    ("Password:", "Passwort:"),
+    ("Show password", "Passwort anzeigen"),
+    ("Read Only", "Schreibgeschützt"),
+    ("Cancel", "Abbrechen"),
+    ("The password is incorrect.", "Das Passwort ist falsch."),
+    (
+        "'{file}' is reserved by its author. Enter the password to modify it, or open it read-only.",
+        "«{file}» ist vom Autor reserviert. Geben Sie das Passwort ein, um es zu ändern, oder öffnen Sie es schreibgeschützt.",
+    ),
+    ("'{file}' is protected.", "«{file}» ist geschützt."),
+    ("This workbook", "Diese Arbeitsmappe"),
+    ("About {name}", "Info zu {name}"),
+    (
+        "A clean-room, open-source, Rust-native spreadsheet.",
+        "Ein quelloffenes, in Rust geschriebenes Tabellenkalkulationsprogramm, entwickelt ohne Übernahme fremden Codes.",
+    ),
+    ("Open source under MIT OR Apache-2.0.", "Open Source unter MIT OR Apache-2.0."),
+    ("Version {version}", "Version {version}"),
+    ("Built from {commit}", "Erstellt aus {commit}"),
+    ("Your text here", "Ihr Text hier"),
+    ("Sort Ascending", "Aufsteigend sortieren"),
+    ("Sort Descending", "Absteigend sortieren"),
+    ("Search", "Suchen"),
+    ("(Select All)", "(Alles auswählen)"),
+    ("(Select All Search Results)", "(Alle Suchergebnisse auswählen)"),
+    ("Clear Filter", "Filter löschen"),
+    ("Apply", "Anwenden"),
+    ("Paste Special", "Inhalte einfügen"),
+    ("Advanced", "Erweitert"),
+    ("Advanced Filter", "Erweiterter Filter"),
+    ("Slicer", "Datenschnitt"),
+    ("Insert a slicer to filter a table", "Einen Datenschnitt zum Filtern einer Tabelle einfügen"),
+    ("Highlight the active cell's row", "Zeile der aktiven Zelle hervorheben"),
+    ("Options|Editing", "Bearbeiten"),
+    ("Display options for this workbook", "Anzeigeoptionen für diese Arbeitsmappe"),
+    ("Show horizontal scroll bar", "Horizontale Bildlaufleiste anzeigen"),
+    ("Show vertical scroll bar", "Vertikale Bildlaufleiste anzeigen"),
+    ("Show sheet tabs", "Blattregisterkarten anzeigen"),
+];
+
+/// Upstream's interface words in Italian.
+const INTERFACE_ITALIAN: &[(&str, &str)] = &[
+    ("Insert…", "Inserisci…"),
+    ("Delete…", "Elimina…"),
+    ("Filter by Selected Cell's Value", "Filtra per valore della cella selezionata"),
+    ("New Comment", "Nuovo commento"),
+    ("Pick From Drop-down List…", "Scegli dall'elenco a discesa…"),
+    ("Define Name…", "Definisci nome…"),
+    ("Link…", "Collegamento…"),
+    ("Password", "Password"),
+    ("Password:", "Password:"),
+    ("Show password", "Mostra password"),
+    ("Read Only", "Sola lettura"),
+    ("Cancel", "Annulla"),
+    ("The password is incorrect.", "La password non è corretta."),
+    (
+        "'{file}' is reserved by its author. Enter the password to modify it, or open it read-only.",
+        "“{file}” è riservato dal suo autore. Inserisci la password per modificarlo oppure aprilo in sola lettura.",
+    ),
+    ("'{file}' is protected.", "“{file}” è protetto."),
+    ("This workbook", "Questa cartella di lavoro"),
+    ("About {name}", "Informazioni su {name}"),
+    (
+        "A clean-room, open-source, Rust-native spreadsheet.",
+        "Un foglio di calcolo open source, scritto in Rust e sviluppato senza riutilizzo di codice proprietario.",
+    ),
+    ("Open source under MIT OR Apache-2.0.", "Open source con licenza MIT OR Apache-2.0."),
+    ("Version {version}", "Versione {version}"),
+    ("Built from {commit}", "Compilato da {commit}"),
+    ("Your text here", "Il tuo testo qui"),
+    ("Sort Ascending", "Ordina crescente"),
+    ("Sort Descending", "Ordina decrescente"),
+    ("Search", "Cerca"),
+    ("(Select All)", "(Seleziona tutto)"),
+    ("(Select All Search Results)", "(Seleziona tutti i risultati della ricerca)"),
+    ("Clear Filter", "Cancella filtro"),
+    ("Apply", "Applica"),
+    ("Paste Special", "Incolla speciale"),
+    ("Advanced", "Avanzate"),
+    ("Advanced Filter", "Filtro avanzato"),
+    ("Slicer", "Filtro dati"),
+    ("Insert a slicer to filter a table", "Inserisci un filtro dati per filtrare una tabella"),
+    ("Highlight the active cell's row", "Evidenzia la riga della cella attiva"),
+    ("Options|Editing", "Modifica"),
+    ("Display options for this workbook", "Opzioni di visualizzazione per questa cartella di lavoro"),
+    ("Show horizontal scroll bar", "Mostra barra di scorrimento orizzontale"),
+    ("Show vertical scroll bar", "Mostra barra di scorrimento verticale"),
+    ("Show sheet tabs", "Mostra schede dei fogli"),
+];
+
+/// Upstream's interface words in Spanish.
+const INTERFACE_SPANISH: &[(&str, &str)] = &[
+    ("Insert…", "Insertar…"),
+    ("Delete…", "Eliminar…"),
+    ("Filter by Selected Cell's Value", "Filtrar por el valor de la celda seleccionada"),
+    ("New Comment", "Nuevo comentario"),
+    ("Pick From Drop-down List…", "Elegir de la lista desplegable…"),
+    ("Define Name…", "Definir nombre…"),
+    ("Link…", "Hipervínculo…"),
+    ("Password", "Contraseña"),
+    ("Password:", "Contraseña:"),
+    ("Show password", "Mostrar contraseña"),
+    ("Read Only", "Solo lectura"),
+    ("Cancel", "Cancelar"),
+    ("The password is incorrect.", "La contraseña no es correcta."),
+    (
+        "'{file}' is reserved by its author. Enter the password to modify it, or open it read-only.",
+        "«{file}» está reservado por su autor. Introduzca la contraseña para modificarlo o ábralo en solo lectura.",
+    ),
+    ("'{file}' is protected.", "«{file}» está protegido."),
+    ("This workbook", "Este libro"),
+    ("About {name}", "Acerca de {name}"),
+    (
+        "A clean-room, open-source, Rust-native spreadsheet.",
+        "Una hoja de cálculo de código abierto, escrita en Rust y desarrollada sin reutilizar código propietario.",
+    ),
+    ("Open source under MIT OR Apache-2.0.", "Código abierto bajo MIT OR Apache-2.0."),
+    ("Version {version}", "Versión {version}"),
+    ("Built from {commit}", "Compilado desde {commit}"),
+    ("Your text here", "Su texto aquí"),
+    ("Sort Ascending", "Orden ascendente"),
+    ("Sort Descending", "Orden descendente"),
+    ("Search", "Buscar"),
+    ("(Select All)", "(Seleccionar todo)"),
+    ("(Select All Search Results)", "(Seleccionar todos los resultados de la búsqueda)"),
+    ("Clear Filter", "Borrar filtro"),
+    ("Apply", "Aplicar"),
+    ("Paste Special", "Pegado especial"),
+    ("Advanced", "Avanzadas"),
+    ("Advanced Filter", "Filtro avanzado"),
+    ("Slicer", "Segmentación de datos"),
+    ("Insert a slicer to filter a table", "Insertar una segmentación de datos para filtrar una tabla"),
+    ("Highlight the active cell's row", "Resaltar la fila de la celda activa"),
+    ("Options|Editing", "Edición"),
+    ("Display options for this workbook", "Opciones de visualización de este libro"),
+    ("Show horizontal scroll bar", "Mostrar barra de desplazamiento horizontal"),
+    ("Show vertical scroll bar", "Mostrar barra de desplazamiento vertical"),
+    ("Show sheet tabs", "Mostrar etiquetas de hoja"),
+];
+
+// //// Neoffice — see INTERFACE_FRENCH.
+fn interface(language: Language) -> Option<&'static [(&'static str, &'static str)]> {
+    match language {
+        Language::Fr => Some(INTERFACE_FRENCH),
+        Language::De => Some(INTERFACE_GERMAN),
+        Language::It => Some(INTERFACE_ITALIAN),
+        Language::Es => Some(INTERFACE_SPANISH),
+        _ => None,
+    }
+}
+
 /// `text` in `language`, when Neoffice has translated it. English has nothing to translate.
 pub(super) fn added(language: Language, text: &str) -> Option<&'static str> {
     table(language)
@@ -1711,6 +1925,8 @@ pub(super) fn added(language: Language, text: &str) -> Option<&'static str> {
         .or_else(|| status_bar(language).and_then(|table| find(table, text)))
         // //// Neoffice — and the notices of an import (IMPORT_FRENCH).
         .or_else(|| import_notices(language).and_then(|table| find(table, text)))
+        // //// Neoffice — and upstream's interface words left in English (INTERFACE_FRENCH).
+        .or_else(|| interface(language).and_then(|table| find(table, text)))
 }
 
 // //// Neoffice — the notices of an import (.xls, .xlsb, .ods), which the formats crate (gridcraft-xlsx: xls.rs, xlsb.rs, ods.rs)
@@ -2200,6 +2416,40 @@ mod tests {
         assert_eq!(Language::En.tr("Sum: {value}"), "Sum: {value}");
         assert_eq!(status_bar(Language::Ja), None, "other languages show upstream's English");
         assert_eq!(Language::Ja.tr("Count: {value}"), "Count: {value}");
+    }
+
+    // //// Neoffice — upstream's interface words the tester of 01.12 saw in English: the four tables have the same strings in the same
+    // order with their placeholders, and each shows in its language unless the language's own catalog has the string.
+    #[test]
+    fn upstream_s_words_left_in_english_are_said_in_french_german_italian_and_spanish() {
+        let english: Vec<&str> = INTERFACE_FRENCH.iter().map(|(english, _)| *english).collect();
+        type Catalog = fn(&str) -> Option<&'static str>;
+        let catalogs: [(Language, Catalog); 4] = [
+            (Language::Fr, super::super::fr::translate),
+            (Language::De, super::super::de::translate),
+            (Language::It, super::super::it::translate),
+            (Language::Es, super::super::es::translate),
+        ];
+        for (language, catalog) in catalogs {
+            let table = interface(language).unwrap_or_default();
+            assert_eq!(table.iter().map(|(english, _)| *english).collect::<Vec<_>>(), english, "{language:?}");
+            for (english, translated) in table {
+                assert_eq!(placeholders(english), placeholders(translated), "{language:?}: {english:?}");
+                assert_eq!(translated.trim(), *translated, "{language:?}: stray whitespace in {translated:?}");
+                assert!(!translated.contains('|') && !translated.contains("..."), "{language:?}: {translated:?}");
+                assert_eq!(english.ends_with('…'), translated.ends_with('…'), "{language:?}: the ellipsis of {english:?}");
+                let shown = catalog(english).unwrap_or(*translated);
+                let shown = if english.contains('|') { shown.rsplit_once('|').map_or(shown, |(_, label)| label) } else { shown };
+                assert_eq!(language.tr(english), crate::brand::rebrand(shown), "{language:?}: {english:?}");
+            }
+        }
+        assert_eq!(Language::Fr.tr("Insert…"), "Insérer…");
+        assert_eq!(Language::Fr.tr("(Select All)"), "(Sélectionner tout)");
+        assert_eq!(Language::Fr.tr("Options|Editing"), "Options d'édition");
+        assert_eq!(Language::Fr.tr("Cancel"), "Annuler");
+        assert_eq!(Language::Fr.tr_fill("'{file}' is protected.", &[("file", "Budget.xlsx")]), "« Budget.xlsx » est protégé.");
+        assert_eq!(Language::En.tr("(Select All)"), "(Select All)");
+        assert_eq!(interface(Language::Ja), None, "other languages show upstream's English");
     }
 
     // //// Neoffice — the import notices: the formats crate's own words, the same in every table, translated paragraph by paragraph.

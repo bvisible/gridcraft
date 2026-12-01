@@ -16,6 +16,7 @@ pub(super) fn about(ui: &mut egui::Ui, _d: &mut Dialog) {
         ui.label(egui::RichText::new(lang.tr_fill("Built from {commit}", &[("commit", commit)])).small());
     }
     ui.add_space(4.0);
+    // //// Neoffice — upstream's sentence without "Part of ArtCraft.", and the licence in text (see above).
     ui.label(lang.tr("A clean-room, open-source, Rust-native spreadsheet."));
     ui.label(egui::RichText::new(lang.tr("Open source under MIT OR Apache-2.0.")).small());
 }
