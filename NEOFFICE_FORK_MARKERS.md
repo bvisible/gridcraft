@@ -167,7 +167,8 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   runs inside the engine (`control.press`, through that policy), below `SheetApp::run`'s guard, and the list let
   `view.switchWindows` and `view.arrangeAll` through (a stored script's list, `cmd/extra/scripts.rs`, let `view.arrangeAll`
   through). Both lists now deny them (marked lines in `macros/policy.rs`, its test, and `scripts.rs`; drop them when upstream
-  does the same). Tests: `crates/engine/tests/stored_window_commands.rs` (a button, a forged button and a stored script, for every
+  does the same). v0.20.0's test `a_form_button_window_switch_keeps_the_incoming_filter_edits`
+  (`ui-egui/tests/it/cascading_filter_values.rs`) assigns `view.switchWindows` to a button: it is `#[ignore]`d here, marked. Tests: `crates/engine/tests/stored_window_commands.rs` (a button, a forged button and a stored script, for every
   command that reaches another workbook or window) and, in `host_documents.rs`, a sweep that runs every command of the engine in
   a hosting editor, directly and as a button's action, and checks that the page's workbook is still the only one, in its window.
   New test file `crates/ui-egui/tests/host_documents.rs`; the French line of the message is in

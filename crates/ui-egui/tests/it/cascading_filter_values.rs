@@ -136,6 +136,12 @@ fn switching_filter_columns_keeps_another_windows_pending_choices() {
 }
 
 #[test]
+// //// Neoffice — this fork's macro policy refuses `view.switchWindows` in a button's command (engine/src/macros/policy.rs: a
+// //// button could otherwise bring another window of the workbook forward under a page that hosts the editor), so the
+// //// `control.assign` this test starts with is refused and the window switch it drives cannot happen here; the refusal itself
+// //// is tested in engine/tests/stored_window_commands.rs. Run it again when upstream's policy denies the command too, or
+// //// when ours lets it through.
+#[ignore = "Neoffice: a form button cannot switch windows in this fork (macros/policy.rs)"]
 fn a_form_button_window_switch_keeps_the_incoming_filter_edits() {
     let mut session = Session::new();
     session.new_workbook();
