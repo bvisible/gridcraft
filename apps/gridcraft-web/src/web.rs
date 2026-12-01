@@ -56,6 +56,7 @@ pub fn start() {
                 canvas,
                 options,
                 Box::new(move |cc| {
+                    gridcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
                     let inbox: Inbox = Inbox::default();
                     let mut session = Session::new();
                     // //// Neoffice — in host mode the parent sends the workbook to edit: no sample meanwhile. The sample is the
@@ -202,6 +203,7 @@ impl eframe::App for WebShell {
             });
         }
         self.app.logic(ctx);
+        self.app.close_path(ctx);
         // //// Neoffice — the hosting page's file names are not kept in the browser's storage (its Recent list: Home and
         // Open are not offered when a page hosts the editor).
         if self.bridge.is_some() {
@@ -226,6 +228,7 @@ impl eframe::App for WebShell {
     /// Forwards a browser frame's raw input to the shared app before eframe handles it.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         self.app.raw_input_hook(ctx, raw);
+        self.app.before_input(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

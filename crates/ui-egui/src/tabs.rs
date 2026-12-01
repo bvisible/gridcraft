@@ -270,7 +270,7 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
                                             ed.request_focus();
                                         }
                                         if ed.lost_focus() {
-                                            if !ui.input(|i| i.key_pressed(egui::Key::Escape)) && text != name {
+                                            if !crate::framework::escape_pressed(ui.ctx()) && text != name {
                                                 app.run_or_alert("sheet.rename", json!({"sheet": i, "name": text}));
                                             }
                                             app.grid.renaming_tab = None;
@@ -382,6 +382,23 @@ pub fn sheet_tabs(app: &mut SheetApp, ui: &mut Ui) {
     });
 }
 
+/// How many statistics, given their widths left to right, fit when drawn from the right end of
+/// `room` points with `gap` points of space after each. The leftmost (lowest-priority) labels are
+/// the ones left out; a label wider than the whole room leaves none.
+fn fitting_statistics(widths: &[f32], room: f32, gap: f32) -> usize {
+    let mut used = 0.0;
+    let mut kept = 0;
+    for w in widths.iter().rev() {
+        let need = w + gap;
+        if used + need > room {
+            break;
+        }
+        used += need;
+        kept += 1;
+    }
+    kept
+}
+
 /// Draws status mode/messages, zoom controls/view-mode buttons and selection statistics.
 pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
@@ -403,6 +420,11 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                     gridcraft_engine::Mode::Point => "Point",
                 };
                 text(ui, egui::RichText::new(app.ui.language.tr(mode)).font(theme::ui_font(12.5)).color(t.text_dim));
+                // F8 / Shift+F8 selection mode.
+                if let Some(label) = app.grid.selection_mode.status_text() {
+                    ui.add_space(12.0);
+                    text(ui, egui::RichText::new(app.ui.language.tr(label)).font(theme::ui_font(12.5)).color(t.text_dim));
+                }
                 crate::macro_ui::status(app, ui);
                 if let Some(d) = app.session.active() {
                     if d.wb.vba_project.is_some() {
@@ -421,8 +443,7 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                         ui.add_space(12.0);
                         // Only a loop on the active sheet is named, so the address needs no sheet.
                         let label = match d.calc.circular.iter().find(|(si, _)| *si == d.wb.active_sheet()) {
-                            // //// Neoffice — the status bar in the editor's language (see above).
-                            Some((_, c)) => app.ui.language.tr("Circular References: {cell}").replace("{cell}", &c.a1()),
+                            Some((_, c)) => app.ui.language.tr_fill("Circular References: {cell}", &[("cell", &c.a1())]),
                             None => app.ui.language.tr("Circular References").to_owned(),
                         };
                         text(ui, egui::RichText::new(label).font(theme::ui_font(12.5)).color(t.danger));
@@ -486,11 +507,18 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
                     ui.add_space(16.0);
                     // The layout runs right to left, so the last statistic is drawn first.
                     // Clicking a statistic copies its value (without the label) to the clipboard.
-                    // //// Neoffice — each statistic says its label in the editor's language (i18n/neoffice.rs: Sum, Count and Average in
-                    // French, German, Italian and Spanish; a language's own catalog or the English stays for the rest), through
-                    // `selection_statistic_values`, which upstream's `selection_statistics` (English, for its tests) is built on.
-                    for (label, value) in selection_statistic_values(app).into_iter().rev() {
-                        let p = app.ui.language.tr(&format!("{label}: {{value}}")).replace("{value}", &value);
+                    // Only the rightmost statistics that fit are drawn: on a narrow window the rest
+                    // would paint over the mode text such as "Ready" at the left end (#4187).
+                    let stats = selection_statistics(app);
+                    let font = theme::ui_font(12.5);
+                    let widths: Vec<f32> = stats.iter().map(|p| ui.painter().layout_no_wrap(p.clone(), font.clone(), t.text_dim).size().x).collect();
+                    // Each label is followed by egui's automatic item spacing as well as the
+                    // explicit 10 points of `add_space` below.
+                    let gap = 10.0 + ui.spacing().item_spacing.x;
+                    let keep = fitting_statistics(&widths, ui.available_width(), gap);
+                    let span = stats.len();
+                    for p in stats.into_iter().skip(span - keep).rev() {
+                        let value = p.split_once(": ").map_or(p.as_str(), |(_, v)| v).to_owned();
                         let resp = ui.add(
                             egui::Label::new(egui::RichText::new(p).font(theme::ui_font(12.5)).color(t.text_dim))
                                 .selectable(false)
@@ -513,11 +541,19 @@ pub fn status_bar(app: &mut SheetApp, ui: &mut Ui) {
 /// The statistics the status bar shows for a selection of more than one cell, left to right: Average, Count,
 /// Numerical Count, Minimum, Maximum, Sum. Each one shows when it is turned on (`view.statusBar`)
 /// and the selection has a value for it.
-// //// Neoffice — only upstream's tests read this English form now (`#[cfg(test)]`): the status bar draws `selection_statistic_values`.
-#[cfg(test)]
+// //// Neoffice — built on the (English label, value) pairs of `selection_statistic_values` below: each statistic is Neoffice's
+// "Label: {value}" sentence when its tables have one (i18n/neoffice.rs: French `Somme : 19`, Excel's `Nb (non vides)`), else
+// upstream's form, the catalog's label and ": value" (v0.20.0); English is upstream's "Label: value" either way.
 pub(crate) fn selection_statistics(app: &SheetApp) -> Vec<String> {
-    // //// Neoffice — the English "Label: value" of upstream, from the pairs the status bar translates (see below).
-    selection_statistic_values(app).into_iter().map(|(label, value)| format!("{label}: {value}")).collect()
+    let lang = app.ui.language;
+    selection_statistic_values(app)
+        .into_iter()
+        .map(|(label, value)| {
+            let sentence = format!("{label}: {{value}}");
+            let ours = lang.tr(&sentence);
+            if ours == sentence { format!("{}: {value}", lang.tr(label)) } else { ours.replace("{value}", &value) }
+        })
+        .collect()
 }
 
 // //// Neoffice — added: `selection_statistics` as (English label, value) pairs, so that the status bar can say the label in the
@@ -629,6 +665,36 @@ mod tests {
 
     fn names(app: &SheetApp) -> Vec<String> {
         app.session.active().unwrap().wb.sheets.iter().map(|s| s.name.clone()).collect()
+    }
+
+    #[test]
+    fn status_bar_statistics_follow_the_interface_language() {
+        use crate::i18n::Language;
+        let mut session = gridcraft_engine::Session::default();
+        session.new_workbook();
+        let mut app = SheetApp::new(session, Default::default());
+        for (cell, input) in [("A1", "1"), ("A2", "2"), ("A3", "3")] {
+            app.run("cell.set", json!({"cell": cell, "input": input})).unwrap();
+        }
+        app.run("selection.set", json!({"range": "A1:A3"})).unwrap();
+        app.run("view.statusBar", json!({"numericalCount": true, "minimum": true, "maximum": true})).unwrap();
+        let parts = [("Average", "2"), ("Count", "3"), ("Numerical Count", "3"), ("Minimum", "1"), ("Maximum", "3"), ("Sum", "6")];
+        let english: Vec<String> = parts.iter().map(|(label, value)| format!("{label}: {value}")).collect();
+        assert_eq!(super::selection_statistics(&app), english);
+        app.ui.language = Language::It;
+        let italian: Vec<String> = parts.iter().map(|(label, value)| format!("{}: {value}", Language::It.tr(label))).collect();
+        assert_eq!(super::selection_statistics(&app), italian, "each label as the right-click menu shows it");
+        assert!(italian.iter().zip(&english).all(|(it, en)| it != en), "the Italian catalog translates every label: {italian:?}");
+    }
+
+    #[test]
+    fn statistics_that_do_not_fit_are_left_out() {
+        // Widths left to right (Average, Count, Sum), 10 points of gap after each. Only a suffix fits.
+        let widths = [60.0, 50.0, 40.0];
+        assert_eq!(super::fitting_statistics(&widths, 300.0, 10.0), 3);
+        assert_eq!(super::fitting_statistics(&widths, 159.0, 10.0), 2);
+        assert_eq!(super::fitting_statistics(&widths, 100.0, 10.0), 1);
+        assert_eq!(super::fitting_statistics(&widths, 49.0, 10.0), 0);
     }
 
     #[test]

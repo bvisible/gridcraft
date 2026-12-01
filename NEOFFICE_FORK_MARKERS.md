@@ -10,8 +10,9 @@ At the next upstream merge, `grep -rn "////"` in the source plus this file give 
 picture of what is ours and why.
 
 - **Upstream**: `storytold/gridcraft`, branch `main`.
-- **Base of the divergence**: `476448d7d9f3a5f8e93fcf7d98b47fd52293fe7f`, the tag `v0.19.1`, merged on 2026-11-12
-  (before: `30b210b4`, the tag `v0.15.0`, merged on 2026-11-02; `ac8da7d`, the tag `v0.11.1`, on 2026-10-24; `2ebdf16`, the tag
+- **Base of the divergence**: `fc9fd456b70041e7beced6d295085b83349c3ea3`, the tag `v0.20.0` (1,166 commits after v0.19.1), merged on
+  2026-12-01; the tag is off upstream's `main`, whose `684d86b7` ("Release: GridCraft v0.20.0") has the same tree and is the common
+  ancestor the check finds (before: `476448d7`, the tag `v0.19.1`, merged on 2026-11-12; `30b210b4`, the tag `v0.15.0`, merged on 2026-11-02; `ac8da7d`, the tag `v0.11.1`, on 2026-10-24; `2ebdf16`, the tag
   `v0.10.0`, on 2026-10-22; `version-15` was cut on `fc45b7f`, the tag `v0.6.1`, on 2026-10-13). v0.19.1 only repairs the Flatpak
   packaging of v0.19.0 (`b7cb2c97`), which is the real version. The tag, not upstream's `main`, whose unpublished work (the
   shared craft-libs crates for XLS, OPC, CSV and encryption) is not ours yet. Move it at each upstream merge. The check works it out
@@ -23,6 +24,17 @@ Four workflow files and the features below, all marked in place. The workflow fi
 carry their own `//// Neoffice — added file` header. `neoffice-nora-catalogue.yml` (by hand) exports the editor's command list and
 the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue Neoffice's server keeps for Nora.
 
+- **What the v0.20.0 merge added to that map** (01.12.2026): upstream moved the file formats (XLS, OPC, CSV, ODS, encryption, the
+  native JSON) into craft-libs crates and hosts its egui UI in craft-libs' UI runtime (`crates/ui-egui/src/framework.rs`:
+  `install_headless` in `web.rs`, `before_input` and `close_path` in its frame); none of it touched our files beyond these
+  conflicts, taken with both sides kept: `numfmt/src/lib.rs` (`format_value_grouped` now wraps upstream's `format_value_with`; its
+  new `format_value_full`, Save As CSV/Text, keeps the comma: a saved file is the same for everyone), `engine/src/cmd/edit/cell.rs`
+  (our regrouped Swiss number, then upstream's 32,767-character cap), `app/files.rs` (upstream's password to modify, see the hosted
+  bullet), `backstage.rs` and `dialogs/about.rs` (`brand::rebrand(channel::name())`: upstream's name now comes from its build
+  channel, Stable or Nightly), `widgets.rs` (our `tr_paragraphs` with upstream's own Enter and Escape handling of the message
+  box), `tabs.rs` (see the status bar bullet), `web.rs` (upstream's `close_path`, then our Recent list kept empty under a page),
+  `lib.rs` (our `brand` module beside upstream's new `capture`). `app/commands.rs`'s `alert` is `pub(crate)` upstream now: our
+  marker went. `tests/it/ref_edit.rs` took upstream's loop (upstream fixed the clippy lint itself). `Cargo.lock`: see the table.
 - **What the v0.19.1 merge added to that map**: `i18n.rs`'s `tr` asks upstream's new `translated` (the catalogs' own lookup, which its
   tests call) and then our tables; `theme.rs`'s export list carries `has_ui_bold_face`; `backstage/options.rs`,
   `dialogs/command_search.rs`, `formula_bar.rs` (`to_python` and `save` both), `engine/src/cmd/extra/data.rs` (the cell limit and
@@ -56,7 +68,10 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   are not handled.
 
 - Upstream's `house-rules.yml` (v0.19.0, a shared craft-common-actions workflow on its AGENTS.md and CLAUDE.md) is disabled
-  through the API like the others.
+  through the API like the others. So are the four v0.20.0 brought, right after the push of the merge: `notify-services.yml` (on every
+  release event, which our `neoffice-web.yml` makes, it would call upstream's craft-common-actions to tell ArtCraft's services, with
+  a secret this fork does not have), `nightly.yml` and `nightly-sign.yml` (upstream's nightly channel, guarded on its repository) and
+  `lockfile.yml` (its `actions.lock` check, on pushes to `main`).
 - `.github/workflows/neoffice-web.yml`: builds the browser version on a GitHub runner, started by
   hand, with the packaging script upstream's own release job runs. Upstream's workflows are
   disabled on this fork, because they need upstream's signing secrets (each new one is disabled through the API right
@@ -97,6 +112,11 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   dependency of `apps/gridcraft-web/Cargo.toml` (a marked comment there). A page that sets `data-host="page"` on the canvas gets
   the plain editor with downloads, as a page with no `?host=parent` does. Carry upstream's changes over by hand only when they
   change a rule (the open limit is not one for our same-origin parent; add it if the page ever sends a file it did not make).
+  **v0.20.0** gave `gridcraft:save` an `export` field (`true` for every file but the `.xlsx` workbook: the page stores it apart and
+  never in the workbook's place; `saveAs` stays `false`), in a new `apps/gridcraft-web/src/host_save.rs` beside its crate's bridge.
+  The field is carried over into our `host.rs` (`is_export`, sent with `saveAs: false` by `hand_over`, a test); the rest of that
+  file is the rule our `Ledger` already has (only a workbook's receipt marks it saved), so the merge deleted `host_save.rs` as it
+  deleted `hostmode.rs`. The Drive's page (`craftSave.js` of the Suite) already tells an export by its extension.
 - **No page command API where a page hosts the editor** (new file `apps/gridcraft-web/src/api_policy.rs`; marked lines in
   `apps/gridcraft-web/src/web.rs` and `main.rs`; tests in the file itself and in the browser): since v0.18.0 upstream puts
   `window.gridcraft` (`craft-web-api`, `api.rs`: `request`, `execute`, `commands`, `docInspect`, `uiInspect`, `screenshot` over
@@ -159,6 +179,18 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
     (`open_dialog`'s `saveAs`, the field `host_encrypted_original`; `save` in `nora_pane.rs`), a message bar says why
     (one string, translated in `i18n/neoffice.rs` by Haiku), and the workbook stays marked as changed. Exports (PDF,
     CSV, web page) still go to the page: they are other files and replace nothing.
+  - **the page's workbook is reserved by its author** (a password to modify, upstream's since v0.20.0: `file.open` answers
+    `MODIFY_PASSWORD_REQUIRED` and the `openPassword` dialog asks for that password or a Read Only open). The inbox remembers the
+    file's fingerprint for that dialog too (`app/files.rs`, marked), and the guard lets its `file.open` through with
+    `modifyPassword` or `readOnly` as with `password` (`opens_the_pages_protected_workbook`). With the password the workbook is the
+    page's as any other and goes back to it; **opened read-only it never does** (upstream's own rule for a file on disk: a
+    read-only open never saves over its reserved file): `host_read_only_original` (`lib.rs`, `app.rs`), `keeps_the_pages_original`
+    and `refuse_to_save_over_the_pages_original` in `hosted.rs`, Save, Save As, the title bar's Save and Nora's save send nothing and
+    a message bar says why (one new string, translated in `i18n/neoffice.rs` by Haiku). Exports and Nora's e-mail copy still go: a
+    read-only copy replaces nothing. Test: `the_pages_reserved_workbook_opens_with_its_password_to_modify_or_read_only`.
+  - **`ui.window.close`** (v0.20.0: the close button of a frameless desktop window, as a command) is in `hidden_from_a_host`: the
+    browser ignores the command (eframe's web runner closes nothing), and the page's window is never the editor's to close anyway.
+    Test: `a_hosting_page_s_window_is_never_closed_by_the_editor`.
   - **AutoSave** (a preference upstream keeps since v0.11, `UiState::autosave`) never saves under a hosting page (one
     marked condition in `app/files.rs`): its direct `file.save` would skip the guards of File › Save; the page's workbooks
     have no file path, so it never fired there anyway.
@@ -282,7 +314,10 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   keep one of the two, not both. "Set precision as displayed" (`NumberFormat::round_as_displayed`) works on the number, never
   on the shown text, so the separator does not reach it.
 
-- **The status bar in the editor's language** (marked lines in `crates/ui-egui/src/tabs.rs`, `status_bar` and
+- **The status bar in the editor's language** (since v0.20.0 upstream translates the six labels itself, `Language::tr(label)` then
+  `": value"`, and leaves out the statistics that do not fit (#4187); `selection_statistics` is no longer for tests only: it asks
+  our `"Label: {value}"` sentence first, then upstream's form, so French keeps `Somme : 19` and Excel's `Nb (non vides)` and the
+  languages we have no sentence for get the catalogs' labels instead of English) (marked lines in `crates/ui-egui/src/tabs.rs`, `status_bar` and
   `selection_statistic_values`; the strings in
   `crates/ui-egui/src/i18n/neoffice.rs`; test file `crates/ui-egui/tests/status_bar_language.rs`): upstream writes Sum, Count and
   Average, the macro and circular-reference notices and the zoom buttons' tooltips in English. They are asked from `Language::tr`,
@@ -298,4 +333,4 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
 
 | File | Why it is ours |
 |---|---|
-| `Cargo.lock` | Lists `craft-nora` and `craft-nora-ui` (git, from Neoffice's `craft-libs` fork) for the Nora pane, and has no `craft-web-host` (see the host bridge above). On a merge conflict, take upstream's file and run `cargo metadata`: cargo writes our two entries back and drops that crate. |
+| `Cargo.lock` | Lists `craft-nora` and `craft-nora-ui` (git, from Neoffice's `craft-libs` fork, `ffba833` since the v0.20.0 merge) for the Nora pane, and has no `craft-web-host` (see the host bridge above). On a merge conflict, take upstream's file and run `cargo metadata`: cargo writes our two entries back and drops that crate. Since v0.20.0 also `url` 2.5.9 and `form_urlencoded` 1.2.3 (`cargo update -p url --precise 2.5.9`): upstream's lock has `url` 2.5.8 (RUSTSEC-2026-0592), a build dependency of the Windows printing crate (`winprint`), in no browser build; drop the line when upstream's lock moves past it. `zip` is upstream's 9.8.2 only since v0.20.0 (3.0.0 and 9.1.0 before: GHSA-m665-v7pm-7grj). |

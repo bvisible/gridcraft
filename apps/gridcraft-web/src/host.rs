@@ -14,9 +14,11 @@
 //!   `Uint8Array`. It opens like a workbook picked with File › Open or dropped on the window.
 //!   Neoffice's addition: `id`, the page's own name for the file (the Drive's file id), which Nora's
 //!   pane tells Nora with each message about that workbook; a page that sends none changes nothing.
-//! - `gridcraft:save` (to the parent): `{ name, bytes }` (a transferred `ArrayBuffer`) for every
-//!   file GridCraft would otherwise download: Save and Save As (an .xlsx workbook) and the exports
-//!   (PDF, CSV, web page). The parent stores it, or offers it, by the file's extension.
+//! - `gridcraft:save` (to the parent): `{ name, bytes, saveAs, export }` (`bytes` a transferred `ArrayBuffer`) for
+//!   every file GridCraft would otherwise download: Save and Save As (an .xlsx workbook) and the exports
+//!   (PDF, CSV, web page). The parent stores it, or offers it, by the file's extension. `export` (upstream's
+//!   field since v0.20.0) is `true` for every file that is not the workbook: the parent keeps it apart and never
+//!   lets it replace the workbook; `saveAs` is always `false` (the bridge does not tell Save from Save As).
 //! - `gridcraft:saved` (from the parent): `{ name, ok, error }`. Neoffice's addition: how storing
 //!   `name` went. `ok: false` marks the workbook unsaved again and says why in the message bar. A
 //!   parent that never answers leaves the workbook saved once the file has been handed over, as
@@ -212,6 +214,12 @@ fn is_workbook(name: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, ext)| WORKBOOK_EXTS.iter().any(|e| ext.eq_ignore_ascii_case(e)))
 }
 
+/// `export` of `gridcraft:save` (upstream's field since v0.20.0): every file that is not the workbook is an export,
+/// a separate file the parent never stores in the workbook's place.
+fn is_export(name: &str) -> bool {
+    !is_workbook(name)
+}
+
 /// The last component of `path`.
 fn file_name(path: &str) -> String {
     std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| path.to_string())
@@ -373,8 +381,14 @@ mod wire {
 
         fn hand_over(&self, name: &str, bytes: &[u8]) -> Result<(), String> {
             let buffer = js_sys::Uint8Array::from(bytes).buffer();
-            let message = message(&[("type", "gridcraft:save".into()), ("name", name.into()), ("bytes", buffer.clone().into())])
-                .ok_or_else(|| "couldn't build the message".to_string())?;
+            let message = message(&[
+                ("type", "gridcraft:save".into()),
+                ("name", name.into()),
+                ("bytes", buffer.clone().into()),
+                ("saveAs", JsValue::FALSE),
+                ("export", JsValue::from_bool(is_export(name))),
+            ])
+            .ok_or_else(|| "couldn't build the message".to_string())?;
             self.parent.post_message_with_transfer(&message, &self.origin, &js_sys::Array::of1(&buffer)).map_err(|e| reason(&e))
         }
 
@@ -708,6 +722,16 @@ mod tests {
         edit(&mut app, "1");
         app.session.set_active(1);
         assert!(unsaved(&app), "not only the one in front");
+    }
+
+    #[test]
+    fn every_file_but_the_workbook_is_handed_over_as_an_export() {
+        for name in ["devis.xlsx", "devis.XLSX", "devis.pdf.xlsx"] {
+            assert!(!is_export(name), "{name}");
+        }
+        for name in ["devis.pdf", "devis.PDF", "devis.csv", "devis.html", "devis", "devis.xlsx.pdf", "devis.xlsx.bak"] {
+            assert!(is_export(name), "{name}");
+        }
     }
 
     #[test]

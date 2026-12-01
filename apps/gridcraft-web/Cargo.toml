@@ -17,7 +17,7 @@ path = "src/main.rs"
 gridcraft-engine = { workspace = true }
 gridcraft-ui-egui = { workspace = true }
 # The page command API (storytold/craft-libs#413): window.gridcraft over the control channel.
-craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "fd5e2feff6ea25bed371a99cc732b3968d621505", version = "0.1.0" }
+craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21", version = "0.1.0" }
 # //// Neoffice — upstream's `craft-web-host` (the host messages and the two transports of its bridge, v0.19.0) is not a dependency here:
 # the bridge of this build is our host.rs, whose `gridcraft:saved` and refusals the crate's does not have. Add it back only if
 # upstream's bridge is ever taken whole again.

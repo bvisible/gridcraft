@@ -15,9 +15,12 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
         "Contributors" => crate::credits::contributors_ui(ui),
         "Models" => crate::credits::models_ui(ui),
         _ => {
-            // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME), upstream's otherwise.
-            ui.heading(crate::brand::name());
-            ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
+            // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME) in place of upstream's, its channel kept (brand::rebrand).
+            ui.heading(crate::brand::rebrand(crate::channel::name()));
+            ui.label(format!("Version {}", crate::channel::version()));
+            if let Some(commit) = crate::channel::commit() {
+                ui.label(egui::RichText::new(format!("Built from {commit}")).small());
+            }
             ui.add_space(4.0);
             ui.label("A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft.");
             ui.hyperlink_to("getartcraft.com/apps/gridcraft", "https://getartcraft.com/apps/gridcraft");
