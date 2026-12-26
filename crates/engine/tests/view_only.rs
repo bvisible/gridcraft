@@ -10,7 +10,7 @@ fn book() -> Session {
     s.new_workbook();
     s.execute("cell.set", json!({"cell": "A1", "input": "12"})).unwrap();
     s.execute("home.insertSheet", json!({"name": "Second"})).unwrap();
-    s.execute("sheet.activate", json!({"index": 0})).unwrap();
+    s.execute("sheet.activate", json!({"sheet": 0})).unwrap();
     s.view_only = true;
     s
 }
