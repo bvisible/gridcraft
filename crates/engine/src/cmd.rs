@@ -89,9 +89,22 @@ impl CommandInfo {
     }
 }
 
+// //// Neoffice — see `Session::view_only`.
+/// Why a command that changes the workbook is refused while it is open for reading only.
+pub const VIEW_ONLY: &str = "this workbook is open for reading only";
+
 impl CommandSpec {
+    // //// Neoffice — upstream reads `enabled` alone; a workbook open for reading only also refuses what an Undo would take back.
+    /// Whether the command can run now, else why not.
+    pub fn available(&self, s: &Session) -> std::result::Result<(), String> {
+        if s.view_only && self.undoable {
+            return Err(VIEW_ONLY.into());
+        }
+        (self.enabled)(s)
+    }
+
     pub fn info(&self, s: &Session) -> CommandInfo {
-        let e = (self.enabled)(s);
+        let e = self.available(s); // //// Neoffice — see `available`.
         CommandInfo {
             id: self.id,
             label: self.label,

@@ -93,7 +93,8 @@ impl SheetApp {
     }
 
     /// Opens files that arrived asynchronously (web file picker, dropped files).
-    pub(super) fn poll_async_opens(&mut self) {
+    // //// Neoffice — for the whole crate (upstream: this module's parent): the tests of hosted.rs open the page's files by it.
+    pub(crate) fn poll_async_opens(&mut self) {
         let arrived: Vec<(String, Vec<u8>)> = self
             .services
             .inbox
@@ -106,6 +107,8 @@ impl SheetApp {
                 continue;
             }
             let b64 = gridcraft_engine::io::base64_encode(&bytes);
+            // //// Neoffice — whether the page sent it for reading only; the next file, sent without it, can be changed again.
+            self.session.view_only = self.services.host_view_only.as_ref().is_some_and(|only| only.load(std::sync::atomic::Ordering::Relaxed));
             // //// Neoffice — the file the hosting page hands over is the one open the guard lets through.
             self.host_switch_allowed = true;
             let opened = self.run("file.open", json!({"name": &name, "base64": &b64}));

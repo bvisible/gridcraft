@@ -316,7 +316,8 @@ fn show(app: &mut SheetApp, ui: &mut Ui) {
     let mut outputs = drive(ui.ctx(), &mut app.nora.session);
     outputs.extend(deliver_answers(app));
     app.nora.panel.labels = labels(language);
-    app.nora.panel.pane_words = pane_words(language);
+    let filed = app.session.active().is_some_and(|d| named_file(app, d.uid).is_some());
+    app.nora.panel.pane_words = pane_words(language, filed);
     app.nora.panel.activity_words = activity_words(language);
     app.nora.panel.voice_words = voice_words(language);
     app.nora.panel.resume_words = resume_words(language);
@@ -1066,14 +1067,15 @@ fn labels(language: Language) -> NoraLabels {
 }
 
 /// The close button, the greeting and the ready requests of an empty page, in the interface language.
-fn pane_words(language: Language) -> PaneWords {
+/// The last request, to file the open file with a customer or a project, is offered only when the page named that file
+/// (`filed`): Nora files what is in the Drive, and without its name the request can only fail.
+fn pane_words(language: Language, filed: bool) -> PaneWords {
     let tr = |text: &'static str| language.tr(text).to_string();
-    PaneWords {
-        close: tr("Close"),
-        undo_change: tr("Undo this change"),
-        greeting: tr("How can I help?"),
-        suggestions: vec![tr("Summarise this workbook"), tr("Explain the formulas"), tr("Check the figures for errors")],
+    let mut suggestions = vec![tr("Summarise this workbook"), tr("Explain the formulas"), tr("Check the figures for errors")];
+    if filed {
+        suggestions.push(tr("File it with a customer or a project"));
     }
+    PaneWords { close: tr("Close"), undo_change: tr("Undo this change"), greeting: tr("How can I help?"), suggestions }
 }
 
 /// What the line under the conversation says of what Nora is doing, in the interface language.
@@ -1444,7 +1446,7 @@ mod tests {
     #[test]
     fn the_new_words_of_the_pane_are_said_in_every_language() {
         let words = |language: Language| {
-            let (pane, activity, voice) = (pane_words(language), activity_words(language), voice_words(language));
+            let (pane, activity, voice) = (pane_words(language, true), activity_words(language), voice_words(language));
             let mut words = vec![
                 pane.close,
                 pane.undo_change,
@@ -2687,5 +2689,26 @@ mod tests {
         // The person's own link to a file stays where it is when Nora works around it.
         set(&mut a, "A5", "=HYPERLINK(\"C:\\x.pdf\")");
         execute(&mut a, "cell.set", json!({"cell": "B1", "input": "5"})).unwrap();
+    }
+
+    /// To file the document with a customer or a project is offered when the page named its file, and only then: without
+    /// it Nora has nothing to file. One click asks her, and does nothing else.
+    #[test]
+    fn filing_is_offered_for_a_file_the_page_named() {
+        const REQUEST: &str = "File it with a customer or a project";
+        let (services, outbox, _inbox) = connected();
+        let mut a = app(services);
+        a.run("ui.nora", json!({"on": true})).unwrap();
+        let mut h = harness(a);
+        h.run_steps(4);
+        assert!(h.query_by_label(REQUEST).is_none(), "no file named");
+        let uid = h.state().session.active().unwrap().uid;
+        name_file(h.state_mut(), uid, Some("3fcaa7893c"));
+        h.run_steps(4);
+        h.get_by_label(REQUEST).click();
+        h.run_steps(4);
+        let calls = take(&outbox);
+        assert_eq!(calls.len(), 1, "{calls:?}");
+        assert_eq!(calls[0].body["message"], REQUEST);
     }
 }

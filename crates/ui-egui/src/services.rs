@@ -46,6 +46,10 @@ pub struct Services {
     pub open_async: Option<Box<dyn Fn()>>,
     /// Files delivered asynchronously (name, bytes), opened on the next frame.
     pub inbox: Option<Inbox>,
+    // //// Neoffice — the hosting page says the person may only read the file it sends: they could type in it, and nothing was kept.
+    /// Web, when a page opens the workbooks: set from each file of [`Services::inbox`], when the page sent it for reading
+    /// only (`readOnly`); the workbook it opens refuses every change (`Session::view_only`).
+    pub host_view_only: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     /// Web: hand PDF bytes to the browser's print flow directly (no download,
     /// no intermediate file) — opens the system print dialog on that PDF.
     pub print: Option<PrintPdf>,

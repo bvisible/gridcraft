@@ -14,6 +14,8 @@
 //!   `Uint8Array`. It opens like a workbook picked with File › Open or dropped on the window.
 //!   Neoffice's addition: `id`, the page's own name for the file (the Drive's file id), which Nora's
 //!   pane tells Nora with each message about that workbook; a page that sends none changes nothing.
+//!   Neoffice's addition: `readOnly` (`true`), the person may only read this file, so the workbook refuses every change;
+//!   reading, finding, copying, zooming and exporting stay (`Services::host_view_only`). Absent: it can be changed.
 //! - `gridcraft:save` (to the parent): `{ name, bytes, saveAs, export }` (`bytes` a transferred `ArrayBuffer`) for
 //!   every file GridCraft would otherwise download: Save and Save As (an .xlsx workbook) and the exports
 //!   (PDF, CSV, web page). The parent stores it, or offers it, by the file's extension. `export` (upstream's
@@ -267,6 +269,8 @@ pub use wire::Bridge;
 mod wire {
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
     use gridcraft_ui_egui::{Inbox, Services, SheetApp};
     use wasm_bindgen::{JsCast as _, JsValue, closure::Closure};
@@ -329,7 +333,10 @@ mod wire {
             // page's files), so that it is not opened as a second workbook.
             let import_ctx = ctx.clone();
             services.pick_import_async = Some(Box::new(move |imports: Inbox| pick_import(imports, import_ctx.clone())));
-            self.listen(inbox, ctx);
+            // //// Neoffice — whether the page sent its file for reading only.
+            let view_only: Arc<AtomicBool> = Arc::default();
+            services.host_view_only = Some(view_only.clone());
+            self.listen(inbox, view_only, ctx);
             // //// Neoffice — the page's file that did not open is said to the page (`Services::host_open_failed`).
             let bridge = self.clone();
             services.host_open_failed = Some(Box::new(move |name: &str, error: &str| {
@@ -392,7 +399,7 @@ mod wire {
             self.parent.post_message_with_transfer(&message, &self.origin, &js_sys::Array::of1(&buffer)).map_err(|e| reason(&e))
         }
 
-        fn listen(&self, inbox: Inbox, ctx: egui::Context) {
+        fn listen(&self, inbox: Inbox, view_only: Arc<AtomicBool>, ctx: egui::Context) {
             let parent = self.parent.clone();
             let origin = self.origin.clone();
             let mail = self.mail.clone();
@@ -406,6 +413,9 @@ mod wire {
                         let name = string(&data, "name").filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Book.xlsx".to_string());
                         let Some(bytes) = bytes(&data) else { return };
                         mail.borrow_mut().ids.push((name.clone(), string(&data, "id")));
+                        // Only an explicit `true`: a page that does not know the field changes nothing.
+                        let only = js_sys::Reflect::get(&data, &JsValue::from_str("readOnly")).ok().and_then(|v| v.as_bool()) == Some(true);
+                        view_only.store(only, Ordering::Relaxed);
                         inbox.lock().unwrap_or_else(|e| e.into_inner()).push((name, bytes));
                     }
                     Some("gridcraft:saved") => {

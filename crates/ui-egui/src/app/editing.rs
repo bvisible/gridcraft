@@ -14,6 +14,10 @@ impl SheetApp {
         if from_formula_bar && formula_bar::active_spill_anchor(self).is_some() {
             return;
         }
+        // //// Neoffice — open for reading only (hosted.rs): no draft, which could never be entered.
+        if self.refuses_to_edit() {
+            return;
+        }
         if let Err(e) = self.commit_text_box_edit() {
             self.message = Some(("Text Box".into(), clean_error(&e)));
             return;

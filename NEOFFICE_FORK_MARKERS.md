@@ -347,8 +347,15 @@ the Nora pane's verdict on each (`allowed` in `nora_pane.rs`) for the catalogue 
   context menu (`view.statusBar`); the three that upstream added (Numerical Count, Minimum, Maximum) are in English
   in every language, and so are the menu's labels in the languages whose catalog lacks them.
 
+- **A workbook open for reading only** (26.12.2026): the page that frames the editor sends `readOnly: true` with a file the person may only
+  view, and the editor refuses every change; reading, finding, copying, zooming and exporting stay. Before, they could type, and nothing
+  was kept. In the engine: `crates/engine/src/lib.rs` (`Session::view_only`) and `cmd.rs` (`VIEW_ONLY`, `CommandSpec::available`); upstream has no such state (the read-only open of a workbook reserved by its author is another thing: that one is changed here and saved elsewhere). What an Undo would take back is refused; a view, a zoom or another sheet stay, and leave nothing to save.
+  In the window: `Services::host_view_only`, `crates/ui-egui/src/hosted.rs` (`refuses_to_edit`), asked by the cell editor, the text boxes, the header and footer, and the filter menu. Tests: `crates/engine/tests/view_only.rs`, `hosted.rs`.
+- **A ready request to file the workbook** with a customer or a project, last on Nora's empty page, only when the page named the file
+  (`pane_words` of `crates/ui-egui/src/nora_pane.rs`, 26.12.2026).
+
 ## Files that cannot carry a comment
 
 | File | Why it is ours |
 |---|---|
-| `Cargo.lock` | Lists `craft-nora` and `craft-nora-ui` (git, from Neoffice's `craft-libs` fork, `ffba833` since the v0.20.0 merge) for the Nora pane, and has no `craft-web-host` (see the host bridge above). On a merge conflict, take upstream's file and run `cargo metadata`: cargo writes our two entries back and drops that crate. Since v0.20.0 also `url` 2.5.9 and `form_urlencoded` 1.2.3 (`cargo update -p url --precise 2.5.9`): upstream's lock has `url` 2.5.8 (RUSTSEC-2026-0592), a build dependency of the Windows printing crate (`winprint`), in no browser build; drop the line when upstream's lock moves past it. `zip` is upstream's 9.8.2 only since v0.20.0 (3.0.0 and 9.1.0 before: GHSA-m665-v7pm-7grj). |
+| `Cargo.lock` | Lists `craft-nora` and `craft-nora-ui` (git, from Neoffice's `craft-libs` fork, `9b86b0e` since 26.12.2026) for the Nora pane, and has no `craft-web-host` (see the host bridge above). On a merge conflict, take upstream's file and run `cargo metadata`: cargo writes our two entries back and drops that crate. Since v0.20.0 also `url` 2.5.9 and `form_urlencoded` 1.2.3 (`cargo update -p url --precise 2.5.9`): upstream's lock has `url` 2.5.8 (RUSTSEC-2026-0592), a build dependency of the Windows printing crate (`winprint`), in no browser build; drop the line when upstream's lock moves past it. `zip` is upstream's 9.8.2 only since v0.20.0 (3.0.0 and 9.1.0 before: GHSA-m665-v7pm-7grj). |

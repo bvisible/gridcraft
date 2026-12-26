@@ -198,7 +198,10 @@ impl SheetApp {
     pub(crate) fn alert(&mut self, e: String) {
         // Shown in the window the user ends up in, also after a command that switched windows.
         self.follow_active_window();
-        if e.contains("is not available right now") {
+        // //// Neoffice — a change refused in a workbook open for reading only, in the person's language (hosted.rs).
+        if e.contains(gridcraft_engine::cmd::VIEW_ONLY) {
+            self.say_it_is_for_reading();
+        } else if e.contains("is not available right now") {
             self.toast = Some((e, now_ms()));
         } else {
             self.message = Some(("GridCraft".into(), clean_error(&e)));

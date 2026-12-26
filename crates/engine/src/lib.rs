@@ -560,6 +560,11 @@ pub struct Session {
     /// Review › Notes › Show All Notes: every note is displayed. An application display setting
     /// (like Excel's comment indicator option), so it's not saved in the file.
     pub show_all_notes: bool,
+    // //// Neoffice — the page that frames the editor opened the workbook for a person who may only read it (a file shared for
+    // viewing). Not the read-only open of a workbook reserved by its author, which can be changed and saved elsewhere.
+    /// The workbook is open for reading only: every undoable command is refused ([`VIEW_ONLY`]). Host code sets it; no
+    /// command does.
+    pub view_only: bool,
     /// Whether `link.open` may open web and e-mail addresses without the user's confirmation
     /// (#2181). Host code sets it; no command does.
     pub link_policy: links::LinkPolicy,
@@ -719,7 +724,8 @@ impl Session {
     /// Panics inside commands are caught and reported; the workbook is restored.
     pub fn execute(&mut self, id: &str, params: Json) -> Result<Json> {
         let spec = find_command(id).ok_or_else(|| EngineError::UnknownCommand(id.to_string()))?;
-        if let Err(why) = (spec.enabled)(self) {
+        // //// Neoffice — `available`: also refuses, in a workbook open for reading only, what would change it.
+        if let Err(why) = spec.available(self) {
             return Err(EngineError::Disabled(id.to_string(), why));
         }
         // A debugger whose undo group something else ended locks nothing any more (`macro.debug`
@@ -924,6 +930,13 @@ impl Session {
             // Inside a group the redo history waits for the group: `group_end` clears it when the
             // group becomes a step, and `group_rollback` puts it back as it was.
             d.revision += 1;
+        }
+        // //// Neoffice — open for reading only, the workbook changes in nothing but how it is shown (a view, a split, the
+        // sheet in front): there is nothing to save, so it never reads as changed.
+        if self.view_only
+            && let Some(d) = self.docs.iter_mut().find(|d| Some(d.uid) == doc_uid)
+        {
+            d.saved = d.wb.clone();
         }
         // The history limit applies once the outermost command has collapsed its steps, so the
         // lengths it compared stay true. Meanwhile the steps made inside it are bounded on their own.

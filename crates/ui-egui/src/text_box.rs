@@ -24,6 +24,10 @@ pub(crate) fn editor_id() -> egui::Id {
 
 impl SheetApp {
     pub fn begin_text_box_edit(&mut self, id: u32) -> bool {
+        // //// Neoffice — open for reading only (hosted.rs).
+        if self.refuses_to_edit() {
+            return false;
+        }
         if !self.commit_edit(0, 0, false, false) {
             return false;
         }

@@ -23,6 +23,10 @@
 //!   sheet of garbage (`io::not_text_nor_workbook`) is refused the same way.
 //! - **The page's import** (`.xls`, `.xlsb`, `.ods`) is titled `<stem>.xlsx`, the name its first save takes in the page.
 //!
+//! - **The page's file is for reading only** (`Services::host_view_only`, a file shared for viewing): the engine refuses
+//!   every change (`Session::view_only`), and nothing opens for typing. Not to be confused with the workbook reserved by its
+//!   author above, which is changed here and saved elsewhere.
+//!
 //! Without a hosting page nothing here runs: the editor behaves as upstream's.
 
 use std::hash::{Hash as _, Hasher as _};
@@ -84,7 +88,23 @@ fn title_for_the_page(name: &str, title: &str) -> Option<String> {
     (title == format!("{stem} (imported).xlsx") && !plain.eq_ignore_ascii_case(own_name)).then_some(plain)
 }
 
+/// What the toast says when a change is refused in a workbook open for reading only.
+pub(crate) const FOR_READING_ONLY: &str = "This workbook is open for reading only: you can't change it.";
+
 impl SheetApp {
+    /// Says that the workbook is open for reading only.
+    pub(crate) fn say_it_is_for_reading(&mut self) {
+        self.toast = Some((self.ui.language.tr(FOR_READING_ONLY).to_string(), crate::now_ms()));
+    }
+
+    /// Whether nothing may be typed or changed in the workbook, which is open for reading only; the person is told.
+    pub(crate) fn refuses_to_edit(&mut self) -> bool {
+        if self.session.view_only {
+            self.say_it_is_for_reading();
+        }
+        self.session.view_only
+    }
+
     /// Whether `file.open` with these `params` opens the page's password-protected workbook with what the person gave
     /// its dialog (the password, the password to modify, or a read-only open): the one open the guard of
     /// `host_owns_documents` lets through besides the inbox's own.
@@ -254,5 +274,30 @@ mod tests {
     fn a_fingerprint_tells_one_file_from_another() {
         assert_eq!(fingerprint("UEsDBA=="), fingerprint("UEsDBA=="));
         assert_ne!(fingerprint("UEsDBA=="), fingerprint("UEsDBB=="));
+    }
+
+    /// The page's file for reading only: nothing opens for typing, the person is told, and the page's next file is
+    /// changed as before.
+    #[test]
+    fn a_workbook_the_page_sends_for_reading_only_cannot_be_typed_in() {
+        let only: std::sync::Arc<std::sync::atomic::AtomicBool> = Default::default();
+        let inbox = crate::Inbox::default();
+        let services =
+            crate::Services { host_owns_documents: true, inbox: Some(inbox.clone()), host_view_only: Some(only.clone()), ..Default::default() };
+        let mut app = SheetApp::new(gridcraft_engine::Session::new(), services);
+        let send = |app: &mut SheetApp, name: &str, read_only: bool| {
+            only.store(read_only, std::sync::atomic::Ordering::Relaxed);
+            inbox.lock().unwrap().push((name.into(), b"a,b\n1,2\n".to_vec()));
+            app.poll_async_opens();
+        };
+        send(&mut app, "Budget.csv", true);
+        app.begin_edit(Some("lost".into()), false);
+        assert!(app.editor.is_none(), "no draft that could never be entered");
+        assert_eq!(app.toast.take().map(|t| t.0).as_deref(), Some(FOR_READING_ONLY));
+        assert!(app.run("cell.set", json!({"cell": "A1", "input": "lost"})).is_err());
+        assert!(!app.session.active().unwrap().is_dirty());
+        send(&mut app, "Other.csv", false);
+        app.begin_edit(Some("kept".into()), false);
+        assert!(app.editor.is_some());
     }
 }
