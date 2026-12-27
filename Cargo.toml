@@ -142,8 +142,8 @@ craft-print = { version = "0.1.0", git = "https://github.com/storytold/craft-lib
 # craft-libs crates stay at upstream's revision above (8fa4db64): our fork only adds the Nora crates and French proofing.
 # //// Neoffice — 9b86b0e (26.12.2026): the Undo of the panel stays under the turn that changed something, and an action can say it took
 # back Nora's earlier changes; nothing else of craft-libs changed.
-craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
-craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
+craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "dc7f3aea2f80bcc7b099c65d8fb0f204cf0e95c5" }
+craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "dc7f3aea2f80bcc7b099c65d8fb0f204cf0e95c5" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
